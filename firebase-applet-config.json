@@ -1,0 +1,10 @@
+{
+  "projectId": "synapse-cfo",
+  "appId": "1:529144945852:web:96288be952b09fa25a04b9",
+  "apiKey": "REDACTED",
+  "authDomain": "synapse-cfo.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-3916d597-3025-4ed5-8dac-68c5ea2f7f31",
+  "storageBucket": "synapse-cfo.firebasestorage.app",
+  "messagingSenderId": "529144945852",
+  "measurementId": ""
+}
