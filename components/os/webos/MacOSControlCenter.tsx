@@ -2,14 +2,14 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { 
-  Wifi, 
-  Bluetooth, 
-  Volume2, 
-  Mic, 
-  Sparkles, 
-  Moon, 
-  Lock, 
+import {
+  Wifi,
+  Bluetooth,
+  Volume2,
+  Mic,
+  Sparkles,
+  Moon,
+  Lock,
   LogOut,
   Cpu
 } from 'lucide-react';
@@ -48,11 +48,11 @@ export default function MacOSControlCenter({
             animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
             exit={{ opacity: 0, scale: 0.94, y: -20, filter: 'blur(8px)' }}
             transition={{ type: 'spring', damping: 22, stiffness: 300 }}
-            className="fixed top-12 right-2 sm:right-4 w-[92vw] sm:w-96 macos-glass rounded-3xl shadow-[0_35px_80px_rgba(0,0,0,0.85)] z-[190] p-4 text-white select-none border-2 border-white/25"
+            className="fixed top-9 right-2 sm:right-4 w-[92vw] sm:w-96 macos-glass rounded-[16px] shadow-[0_24px_70px_rgba(0,0,0,0.65)] z-[190] p-3 text-white select-none border-white/10"
           >
             {/* Connection Cards */}
-            <div className="grid grid-cols-2 gap-3 mb-4">
-              <div className="glass-card rounded-2xl p-3 flex flex-col gap-3">
+            <div className="grid grid-cols-2 gap-2.5 mb-3">
+              <div className="glass-card rounded-xl p-3 flex flex-col gap-3">
                 <button
                   onClick={() => setWifiEnabled(!wifiEnabled)}
                   className="flex items-center gap-3 group cursor-pointer text-left"
@@ -63,8 +63,8 @@ export default function MacOSControlCenter({
                     <Wifi size={18} />
                   </div>
                   <div>
-                    <p className="text-xs font-black uppercase tracking-wider">WI-FI</p>
-                    <p className="text-[10px] font-bold text-cyan-300">{wifiEnabled ? 'SECURE-5G' : 'OFF'}</p>
+                    <p className="text-[11px] font-semibold tracking-tight">WI-FI</p>
+                    <p className="text-[10px] font-normal text-white/50">{wifiEnabled ? 'SECURE-5G' : 'OFF'}</p>
                   </div>
                 </button>
 
@@ -78,13 +78,13 @@ export default function MacOSControlCenter({
                     <Bluetooth size={18} />
                   </div>
                   <div>
-                    <p className="text-xs font-black uppercase tracking-wider">BLUETOOTH</p>
-                    <p className="text-[10px] font-bold text-cyan-300">{bluetoothEnabled ? 'NEURAL LINK' : 'OFF'}</p>
+                    <p className="text-[11px] font-semibold tracking-tight">BLUETOOTH</p>
+                    <p className="text-[10px] font-normal text-white/50">{bluetoothEnabled ? 'NEURAL LINK' : 'OFF'}</p>
                   </div>
                 </button>
               </div>
 
-              <div className="glass-card rounded-2xl p-3 flex flex-col justify-between gap-3">
+              <div className="glass-card rounded-xl p-3 flex flex-col justify-between gap-3">
                 <button
                   onClick={() => setDarkMode(!darkMode)}
                   className="flex items-center gap-3 group cursor-pointer text-left"
@@ -95,8 +95,8 @@ export default function MacOSControlCenter({
                     <Moon size={18} />
                   </div>
                   <div>
-                    <p className="text-xs font-black uppercase tracking-wider">THEME</p>
-                    <p className="text-[10px] font-bold text-cyan-300">{darkMode ? 'DARK MODE' : 'LIGHT MODE'}</p>
+                    <p className="text-[11px] font-semibold tracking-tight">THEME</p>
+                    <p className="text-[10px] font-normal text-white/50">{darkMode ? 'DARK MODE' : 'LIGHT MODE'}</p>
                   </div>
                 </button>
 
@@ -116,7 +116,7 @@ export default function MacOSControlCenter({
             </div>
 
             {/* Neural System Diagnostics Card */}
-            <div className="glass-card rounded-2xl p-3.5 mb-4 flex items-center justify-between">
+            <div className="glass-card rounded-2xl p-3 mb-3 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-400 flex items-center justify-center">
                   <Cpu size={18} className="animate-pulse" />
@@ -144,7 +144,7 @@ export default function MacOSControlCenter({
                   max="100"
                   value={neuralIntensity}
                   onChange={(e) => setNeuralIntensity(Number(e.target.value))}
-                  className="w-full accent-cyan-400 h-2 bg-white/20 rounded-lg appearance-none cursor-pointer"
+                  className="w-full macos-slider"
                 />
               </div>
 
@@ -159,7 +159,7 @@ export default function MacOSControlCenter({
                   max="100"
                   value={volume}
                   onChange={(e) => setVolume(Number(e.target.value))}
-                  className="w-full accent-blue-500 h-2 bg-white/20 rounded-lg appearance-none cursor-pointer"
+                  className="w-full macos-slider"
                 />
               </div>
             </div>
@@ -167,7 +167,7 @@ export default function MacOSControlCenter({
             {/* Admin User Footer */}
             <div className="glass-card rounded-2xl p-3.5 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center font-black text-sm text-white border-2 border-white/30 shadow-md">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center font-semibold text-sm text-white border-white/15 shadow-md">
                   {user?.displayName?.[0] || 'A'}
                 </div>
                 <div>

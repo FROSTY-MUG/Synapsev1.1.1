@@ -75,7 +75,7 @@ export default function WebOSShell() {
     if (activeApp === appId) {
       setActiveApp(null);
     }
-    
+
     const startTime = appStartTimes.current[appId];
     if (startTime && user?.uid) {
       const durationMs = Date.now() - startTime;
@@ -223,7 +223,7 @@ export default function WebOSShell() {
       try {
         console.log('[Autonomous Sync] Starting sync...');
         let report = '# Autonomous OS State Report\n\n';
-        
+
         // 1. Fetch Firebase Data (Transactions & Taxes)
         try {
           const txQuery = query(collection(db, 'transactions'), where('orgId', '==', orgIdToSync), orderBy('timestamp', 'desc'), limit(20));
@@ -248,7 +248,7 @@ export default function WebOSShell() {
         // 2. Fetch Local Storage Data (Mail & Calendar)
         const mails = JSON.parse(localStorage.getItem('synapse-mail-data') || '[]');
         const events = JSON.parse(localStorage.getItem('synapse-calendar-events') || '[]');
-        
+
         report += '\n## Recent Emails\n';
         mails.slice(0, 15).forEach((m: any) => {
           report += `- [${m.folder?.toUpperCase() || 'INBOX'}] From: ${m.sender} (${m.email}) | Subject: ${m.subject}\n  Content: ${m.snippet}\n`;
@@ -284,21 +284,22 @@ export default function WebOSShell() {
 
   if (loading) {
     return (
-      <div className="h-screen w-screen bg-[#07070a] flex flex-col items-center justify-center text-white">
-        <div className="w-16 h-16 rounded-3xl bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 flex items-center justify-center border-2 border-white/30 shadow-2xl mb-5">
-          <Sparkles size={28} className="text-white animate-spin" />
-        </div>
-        <h1 className="text-sm font-black tracking-widest text-cyan-300 uppercase">SYNAPSE OS EXECUTIVE</h1>
+      <div className="h-screen w-screen bg-[#171719] flex flex-col items-center justify-center text-white">
+        <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 240, damping: 18 }} className="w-14 h-14 rounded-[18px] bg-white/[0.08] border-white/15 flex items-center justify-center shadow-2xl mb-4">
+          <Sparkles size={24} className="text-white/90" />
+        </motion.div>
+        <h1 className="text-[13px] font-medium tracking-tight text-white/55">Synapse OS</h1>
       </div>
     );
   }
 
   return (
-    <div className="h-screen w-screen overflow-hidden relative select-none bg-[#07070a] text-white">
+    <div className="h-screen w-screen overflow-hidden relative select-none bg-[#171719] text-white">
       {/* Background Ambient Glow */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/4 left-1/3 w-[600px] h-[600px] bg-cyan-600/15 rounded-full blur-[180px]" />
-        <div className="absolute bottom-1/4 right-1/3 w-[600px] h-[600px] bg-indigo-600/15 rounded-full blur-[180px]" />
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute -top-1/3 left-1/4 w-[720px] h-[720px] rounded-full bg-slate-300/[0.035] blur-[180px]" />
+        <div className="absolute top-1/3 -right-1/4 w-[680px] h-[680px] rounded-full bg-blue-300/[0.035] blur-[180px]" />
+        <div className="absolute inset-0 opacity-[0.035] bg-[radial-gradient(rgba(255,255,255,0.8)_0.5px,transparent_0.5px)] [background-size:18px_18px]" />
       </div>
 
       {/* Top macOS Menu Bar */}
@@ -329,12 +330,12 @@ export default function WebOSShell() {
           <div
             key={app.id}
             onClick={() => handleOpenApp(app.id)}
-            className="flex flex-col items-center gap-2 p-2.5 rounded-2xl hover:bg-white/10 transition-all cursor-pointer group w-24 text-center"
+            className="flex flex-col items-center gap-1 p-1.5 rounded-lg hover:bg-white/[0.08] active:scale-95 transition-all cursor-pointer group w-24 text-center"
           >
-            <div className={`w-14 h-14 rounded-2xl ${app.color} flex items-center justify-center border-2 border-white/25 shadow-xl group-hover:scale-110 transition-transform`}>
-              <app.icon size={28} className="text-white drop-shadow-md" />
+            <div className={`w-12 h-12 rounded-[13px] ${app.color} flex items-center justify-center border border-white/15 shadow-lg group-hover:scale-105 transition-transform`}>
+              <app.icon size={24} className="text-white drop-shadow-md" />
             </div>
-            <span className="text-xs font-black uppercase tracking-wider text-white drop-shadow-md truncate w-full">
+            <span className="text-[11px] font-medium text-white/90 drop-shadow-md truncate w-full">
               {app.name}
             </span>
           </div>
@@ -342,7 +343,7 @@ export default function WebOSShell() {
       </div>
 
       {/* Active Application Windows */}
-      <div className="absolute inset-0 top-10 bottom-20 pointer-events-none">
+      <div className="absolute inset-0 top-8 bottom-20 pointer-events-none">
         <AnimatePresence>
           {openApps.map(appId => {
             const app = AppRegistry.find(a => a.id === appId);
@@ -369,10 +370,10 @@ export default function WebOSShell() {
                 onMaximize={() => handleMaximizeApp(appId)}
                 onFocus={() => handleFocusApp(appId)}
               >
-                <AppComponent 
-                  user={user} 
-                  params={params} 
-                  onOpenApp={handleOpenApp} 
+                <AppComponent
+                  user={user}
+                  params={params}
+                  onOpenApp={handleOpenApp}
                 />
               </AppWindow>
             );
@@ -405,9 +406,9 @@ export default function WebOSShell() {
       {/* Voice Assistant */}
       <AnimatePresence>
         {isVoiceAssistantOpen && (
-          <VoiceAssistant 
-            user={user} 
-            onClose={() => setIsVoiceAssistantOpen(false)} 
+          <VoiceAssistant
+            user={user}
+            onClose={() => setIsVoiceAssistantOpen(false)}
           />
         )}
       </AnimatePresence>

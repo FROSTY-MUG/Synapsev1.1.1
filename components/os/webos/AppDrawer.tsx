@@ -15,18 +15,18 @@ interface AppDrawerProps {
   user: any;
 }
 
-export default function AppDrawer({ 
-  isOpen, 
-  apps, 
-  onAppClick, 
+export default function AppDrawer({
+  isOpen,
+  apps,
+  onAppClick,
   onClose,
-  onSignOut, 
+  onSignOut,
   onLock,
-  user 
+  user
 }: AppDrawerProps) {
   const [search, setSearch] = useState('');
 
-  const filteredApps = apps.filter(app => 
+  const filteredApps = apps.filter(app =>
     app.name.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -42,15 +42,15 @@ export default function AppDrawer({
           className="fixed inset-0 top-10 z-[170] bg-black/15 backdrop-blur-3xl saturate-[250%] flex flex-col items-center justify-between p-6 sm:p-10 pointer-events-auto select-none cursor-pointer"
         >
           {/* Top Floating Glass Search Pill */}
-          <div 
+          <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md mt-4 cursor-default"
+            className="w-full max-w-sm mt-2 cursor-default"
           >
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-cyan-400" size={20} />
-              <input 
-                type="text" 
-                placeholder="SEARCH APPS & COMMANDS..." 
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50" size={16} />
+              <input
+                type="text"
+                placeholder="Search apps and commands"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full h-12 pl-12 pr-6 bg-white/10 backdrop-blur-2xl border border-white/20 rounded-full text-xs font-black text-white uppercase tracking-wider placeholder-white/40 focus:outline-none focus:bg-white/20 focus:border-cyan-400 shadow-2xl transition-all"
@@ -60,19 +60,19 @@ export default function AppDrawer({
           </div>
 
           {/* macOS Organic Floating App Grid (No Box Container) */}
-          <div 
+          <div
             onClick={(e) => e.stopPropagation()}
             className="flex-1 w-full max-w-5xl overflow-y-auto my-6 custom-scrollbar px-4 flex flex-col justify-between cursor-default"
           >
             <div>
-              <div className="flex justify-between items-center mb-8 border-b border-white/10 pb-3">
-                <h3 className="text-xs font-black text-cyan-300 uppercase tracking-widest flex items-center gap-2">
-                  <Sparkles size={16} className="text-cyan-400 animate-pulse" /> SYNAPSE APPLICATIONS
+              <div className="flex justify-between items-center mb-6 border-b border-white/[0.08] pb-3">
+                <h3 className="text-[11px] font-medium text-white/55 flex items-center gap-2">
+                  <Sparkles size={14} className="text-white/60" /> Applications
                 </h3>
-                <span className="text-xs font-bold text-white/50 uppercase tracking-wider">{filteredApps.length} INSTALLED</span>
+                <span className="text-[11px] font-normal text-white/40">{filteredApps.length} installed</span>
               </div>
-              
-              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-6 sm:gap-8 justify-items-center">
+
+              <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-x-4 gap-y-6 sm:gap-x-7 sm:gap-y-8 justify-items-center">
                 {filteredApps.map((app) => (
                   <button
                     key={app.id}
@@ -80,12 +80,12 @@ export default function AppDrawer({
                       e.stopPropagation();
                       onAppClick(app.id);
                     }}
-                    className="flex flex-col items-center gap-3 p-3 rounded-3xl transition-all group hover:scale-110 duration-200"
+                    className="flex flex-col items-center gap-2 p-2 rounded-2xl transition-all group hover:scale-105 active:scale-95 duration-200"
                   >
-                    <div className={`w-16 h-16 sm:w-20 sm:h-20 rounded-[24px] ${app.color} flex items-center justify-center border-2 border-white/30 shadow-2xl group-hover:border-white group-hover:shadow-cyan-500/30 transition-all duration-200`}>
-                      <app.icon size={36} className="text-white drop-shadow-lg sm:size-[42px]" />
+                    <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-[18px] ${app.color} flex items-center justify-center border-white/15 shadow-lg group-hover:border-white/40 group-hover:shadow-[0_10px_30px_rgba(0,0,0,0.35)] transition-all duration-200`}>
+                      <app.icon size={30} className="text-white drop-shadow-lg sm:size-[34px]" />
                     </div>
-                    <span className="text-xs font-black text-white group-hover:text-cyan-300 uppercase tracking-wider transition-colors text-center truncate w-24 sm:w-28 drop-shadow-md">
+                    <span className="text-[11px] font-medium text-white/85 group-hover:text-white transition-colors text-center truncate w-24 sm:w-28 drop-shadow-md">
                       {app.name}
                     </span>
                   </button>
@@ -96,7 +96,7 @@ export default function AppDrawer({
             {/* Quick Actions Bar */}
             <div className="mt-8 pt-4 border-t border-white/10">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div 
+                <div
                   onClick={(e) => { e.stopPropagation(); onAppClick('spendsense'); }}
                   className="bg-white/10 hover:bg-white/20 backdrop-blur-2xl border border-white/20 flex items-center gap-3.5 p-3.5 rounded-2xl cursor-pointer group transition-all"
                 >
@@ -104,12 +104,12 @@ export default function AppDrawer({
                     <FileText size={20} />
                   </div>
                   <div>
-                    <p className="text-xs font-black text-white uppercase tracking-wider">EXPENSE ANOMALY</p>
-                    <p className="text-[10px] font-bold text-cyan-300 uppercase">RUN RISK SCAN</p>
+                    <p className="text-xs font-medium text-white/85 tracking-tight">EXPENSE ANOMALY</p>
+                    <p className="text-[10px] font-normal text-white/45">RUN RISK SCAN</p>
                   </div>
                 </div>
 
-                <div 
+                <div
                   onClick={(e) => { e.stopPropagation(); onAppClick('predictivear'); }}
                   className="bg-white/10 hover:bg-white/20 backdrop-blur-2xl border border-white/20 flex items-center gap-3.5 p-3.5 rounded-2xl cursor-pointer group transition-all"
                 >
@@ -117,12 +117,12 @@ export default function AppDrawer({
                     <Activity size={20} />
                   </div>
                   <div>
-                    <p className="text-xs font-black text-white uppercase tracking-wider">PREDICTIVE AR</p>
-                    <p className="text-[10px] font-bold text-cyan-300 uppercase">CASHFLOW FORECAST</p>
+                    <p className="text-xs font-medium text-white/85 tracking-tight">PREDICTIVE AR</p>
+                    <p className="text-[10px] font-normal text-white/45">CASHFLOW FORECAST</p>
                   </div>
                 </div>
 
-                <div 
+                <div
                   onClick={(e) => { e.stopPropagation(); onAppClick('fpnastudio'); }}
                   className="bg-white/10 hover:bg-white/20 backdrop-blur-2xl border border-white/20 flex items-center gap-3.5 p-3.5 rounded-2xl cursor-pointer group transition-all"
                 >
@@ -130,8 +130,8 @@ export default function AppDrawer({
                     <Sparkles size={20} />
                   </div>
                   <div>
-                    <p className="text-xs font-black text-white uppercase tracking-wider">FP&A STUDIO</p>
-                    <p className="text-[10px] font-bold text-cyan-300 uppercase">MODEL SCENARIOS</p>
+                    <p className="text-xs font-medium text-white/85 tracking-tight">FP&A STUDIO</p>
+                    <p className="text-[10px] font-normal text-white/45">MODEL SCENARIOS</p>
                   </div>
                 </div>
               </div>
@@ -139,7 +139,7 @@ export default function AppDrawer({
           </div>
 
           {/* Floating Glass Footer Bar */}
-          <div 
+          <div
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-5xl bg-white/10 backdrop-blur-2xl rounded-2xl px-6 py-3 flex items-center justify-between text-white border border-white/20 shadow-2xl cursor-default"
           >
@@ -148,19 +148,19 @@ export default function AppDrawer({
                 {user?.displayName?.[0] || 'A'}
               </div>
               <div>
-                <p className="text-xs font-black text-white uppercase tracking-wider">{user?.displayName || 'MASTER ADMIN'}</p>
+                <p className="text-xs font-medium text-white/85 tracking-tight">{user?.displayName || 'MASTER ADMIN'}</p>
                 <p className="text-[10px] text-cyan-400 font-mono font-bold">SYNAPSE OS EXECUTIVE V1.1.1</p>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <button 
+              <button
                 onClick={(e) => { e.stopPropagation(); onLock(); }}
                 className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-black text-white uppercase tracking-wider flex items-center gap-1.5 transition-all"
               >
                 <Lock size={14} /> LOCK
               </button>
-              <button 
+              <button
                 onClick={(e) => { e.stopPropagation(); onSignOut(); }}
                 className="px-3 py-1.5 rounded-xl bg-red-500/20 hover:bg-red-500/35 border border-red-500/40 text-xs font-black text-red-200 uppercase tracking-wider flex items-center gap-1.5 transition-all"
               >

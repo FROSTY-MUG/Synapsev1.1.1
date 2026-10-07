@@ -142,15 +142,29 @@ export default function VoiceAssistant({ user, onClose }: { user: any, onClose: 
   useEffect(() => {
     const checkRegistration = async () => {
       if (!user?.uid) return;
-      const docRef = doc(db, 'users', user.uid);
-      const snap = await getDoc(docRef);
-      if (snap.exists() && snap.data().voiceRegistered) {
+      
+      // First, check localStorage (works for all users including guests)
+      const localRegistered = localStorage.getItem(`synapse_voice_registered_${user.uid}`);
+      if (localRegistered === 'true') {
         setIsRegistered(true);
-        startVoice();
-      } else {
-        setIsRegistered(false);
-        setStatus('Voice Registration Required');
+        return; // Don't call startVoice here, let user click to activate
       }
+      
+      // Then check Firebase as backup
+      try {
+        const docRef = doc(db, 'users', user.uid);
+        const snap = await getDoc(docRef);
+        if (snap.exists() && snap.data().voiceRegistered) {
+          localStorage.setItem(`synapse_voice_registered_${user.uid}`, 'true');
+          setIsRegistered(true);
+          return;
+        }
+      } catch (e) {
+        console.error("Firebase check failed:", e);
+      }
+      
+      setIsRegistered(false);
+      setStatus('Voice Registration Required');
     };
 
     checkRegistration();
@@ -182,9 +196,20 @@ export default function VoiceAssistant({ user, onClose }: { user: any, onClose: 
             setStatus('Clarity optimal. Voice print secured.');
             
             setTimeout(async () => {
-              await setDoc(doc(db, 'users', user.uid), { voiceRegistered: true }, { merge: true });
+              try {
+                // Save to localStorage first (immediate, works for guests)
+                localStorage.setItem(`synapse_voice_registered_${user.uid}`, 'true');
+                
+                // Also save to Firebase (async)
+                await setDoc(doc(db, 'users', user.uid), { voiceRegistered: true }, { merge: true });
+              } catch (e) {
+                console.error("Failed to save voice registration:", e);
+              }
+              
+              // Update state and show voice interface
               setIsRegistered(true);
-              startVoice();
+              setRegistrationStep(0);
+              setStatus('Listening...');
             }, 1500);
           }, 3000);
         }, 4000);
@@ -203,18 +228,30 @@ export default function VoiceAssistant({ user, onClose }: { user: any, onClose: 
       setStatus('Connecting to Synapse Core...');
       streamerRef.current = new AudioStreamer();
       
+      // Create session and properly await connection
+      let isConnected = false;
+      let connectionTimeout: NodeJS.Timeout | null = null;
+      
       const sessionPromise = ai.live.connect({
         model: "gemini-3.1-flash-live-preview",
         callbacks: {
           onopen: () => {
+            isConnected = true;
+            if (connectionTimeout) clearTimeout(connectionTimeout);
             setStatus('Listening...');
             setIsListening(true);
+            
+            // Only start recording after connection is fully established
             streamerRef.current?.startRecording((base64Data) => {
-              sessionPromise.then((session: any) => {
-                session.sendRealtimeInput({
-                  audio: { data: base64Data, mimeType: 'audio/pcm;rate=16000' }
-                });
-              });
+              if (sessionRef.current && isConnected) {
+                try {
+                  sessionRef.current.sendRealtimeInput({
+                    audio: { data: base64Data, mimeType: 'audio/pcm;rate=16000' }
+                  });
+                } catch (e) {
+                  console.error("Failed to send audio data:", e);
+                }
+              }
             }, (v) => {
               setVolume(v);
             });
@@ -311,30 +348,36 @@ export default function VoiceAssistant({ user, onClose }: { user: any, onClose: 
                     }
                   } else if (call.name === 'send_email') {
                     const args = call.args as any;
-                    const saved = localStorage.getItem('synapse-mail-data');
-                    const mails = saved ? JSON.parse(saved) : [];
-                    mails.unshift({
-                      id: Date.now(),
-                      folder: 'sent',
-                      sender: 'Me',
-                      email: 'admin@synapsecfo.com',
-                      subject: args.subject || 'No Subject',
-                      snippet: (args.body || '').substring(0, 100),
-                      content: args.body || '',
-                      date: 'Just now',
-                      unread: false,
-                      starred: false,
-                    });
-                    localStorage.setItem('synapse-mail-data', JSON.stringify(mails));
-                    responses.push({ id: call.id, name: call.name, response: { result: 'Email sent successfully and saved to Outbox.' } });
+                    try {
+                      const saved = localStorage.getItem('synapse-mail-data');
+                      const mails = saved ? JSON.parse(saved) : [];
+                      mails.unshift({
+                        id: Date.now(),
+                        folder: 'sent',
+                        sender: 'Me',
+                        email: 'admin@synapsecfo.com',
+                        subject: args.subject || 'No Subject',
+                        snippet: (args.body || '').substring(0, 100),
+                        content: args.body || '',
+                        date: 'Just now',
+                        unread: false,
+                        starred: false,
+                      });
+                      localStorage.setItem('synapse-mail-data', JSON.stringify(mails));
+                      responses.push({ id: call.id, name: call.name, response: { result: 'Email sent successfully and saved to Outbox.' } });
+                    } catch (e) {
+                      console.error("Error sending email:", e);
+                      responses.push({ id: call.id, name: call.name, response: { result: 'Failed to send email.' } });
+                    }
                   } else if (call.name === 'schedule_meeting') {
                     const args = call.args as any;
-                    const saved = localStorage.getItem('synapse-calendar-events');
-                    const events = saved ? JSON.parse(saved) : [];
-                    const currentDate = new Date();
-                    events.push({
-                      id: Date.now().toString(),
-                      date: args.date || currentDate.getDate(),
+                    try {
+                      const saved = localStorage.getItem('synapse-calendar-events');
+                      const events = saved ? JSON.parse(saved) : [];
+                      const currentDate = new Date();
+                      events.push({
+                        id: Date.now().toString(),
+                        date: args.date || currentDate.getDate(),
                       month: currentDate.getMonth(),
                       year: currentDate.getFullYear(),
                       title: args.title || 'Meeting',
@@ -344,6 +387,10 @@ export default function VoiceAssistant({ user, onClose }: { user: any, onClose: 
                     });
                     localStorage.setItem('synapse-calendar-events', JSON.stringify(events));
                     responses.push({ id: call.id, name: call.name, response: { result: 'Meeting scheduled successfully.' } });
+                    } catch (e) {
+                      console.error("Error scheduling meeting:", e);
+                      responses.push({ id: call.id, name: call.name, response: { result: 'Failed to schedule meeting.' } });
+                    }
                   } else if (call.name === 'set_timer') {
                     const args = call.args as any;
                     const minutes = args.minutes || 1;
@@ -351,22 +398,38 @@ export default function VoiceAssistant({ user, onClose }: { user: any, onClose: 
                     responses.push({ id: call.id, name: call.name, response: { result: `Timer set for ${minutes} minutes.` } });
                   }
                 }
-                sessionPromise.then((session: any) => {
-                  session.sendToolResponse({ functionResponses: responses });
-                });
+                if (sessionRef.current && isConnected) {
+                  try {
+                    sessionRef.current.sendToolResponse({ functionResponses: responses });
+                  } catch (e) {
+                    console.error("Failed to send tool response:", e);
+                  }
+                }
               }
             }
           },
           onclose: () => {
+            isConnected = false;
             setStatus('Disconnected');
             setIsListening(false);
             streamerRef.current?.stopRecording();
+            sessionRef.current = null;
           },
           onerror: (error) => {
+            isConnected = false;
             console.error("Live API Error:", error);
-            setStatus('Connection Error');
+            setStatus('Connection Error - Retrying...');
             setIsListening(false);
             streamerRef.current?.stopRecording();
+            sessionRef.current = null;
+            
+            // Attempt automatic reconnection after 2 seconds
+            setTimeout(() => {
+              if (!isListening && isRegistered) {
+                setStatus('Reconnecting...');
+                startVoice();
+              }
+            }, 2000);
           }
         },
         config: {
@@ -379,7 +442,30 @@ export default function VoiceAssistant({ user, onClose }: { user: any, onClose: 
         },
       });
       
-      sessionRef.current = sessionPromise;
+      // Set a timeout for connection establishment (10 seconds)
+      connectionTimeout = setTimeout(() => {
+        if (!isConnected) {
+          console.error("Connection timeout");
+          setStatus('Connection Timeout');
+          setIsListening(false);
+          streamerRef.current?.stopRecording();
+          // Auto-retry
+          setTimeout(() => {
+            if (!isListening && isRegistered) {
+              startVoice();
+            }
+          }, 2000);
+        }
+      }, 10000);
+      
+      // Properly resolve the session and store it in ref
+      try {
+        const resolvedSession = await sessionPromise;
+        sessionRef.current = resolvedSession;
+      } catch (e) {
+        if (connectionTimeout) clearTimeout(connectionTimeout);
+        throw e;
+      }
     } catch (error: any) {
       console.error("Failed to start voice:", error);
       if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
@@ -395,7 +481,13 @@ export default function VoiceAssistant({ user, onClose }: { user: any, onClose: 
 
   const stopVoice = () => {
     if (sessionRef.current) {
-      sessionRef.current.then((session: any) => session.close());
+      try {
+        if (sessionRef.current.close) {
+          sessionRef.current.close();
+        }
+      } catch (e) {
+        console.error("Error closing session:", e);
+      }
       sessionRef.current = null;
     }
     if (streamerRef.current) {

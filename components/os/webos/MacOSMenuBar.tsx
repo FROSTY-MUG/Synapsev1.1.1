@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Wifi, 
-  Search, 
-  Sliders, 
-  Mic, 
-  Battery, 
+import {
+  Wifi,
+  Search,
+  Sliders,
+  Mic,
+  Battery,
   Lock,
   Sparkles,
   Info,
@@ -92,7 +92,7 @@ export default function MacOSMenuBar({
     const updateClock = () => {
       const now = new Date();
       setTime(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-      setDate(now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase());
+      setDate(now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }));
     };
     updateClock();
     const interval = setInterval(updateClock, 1000);
@@ -131,35 +131,37 @@ export default function MacOSMenuBar({
   return (
     <div
       ref={menuRef}
-      className="fixed top-0 left-0 right-0 h-10 select-none z-[200] macos-menu-glass text-white flex items-center justify-between px-2 sm:px-4 font-bold tracking-wide shadow-md max-w-full overflow-hidden"
+      className="fixed top-0 left-0 right-0 h-8 select-none z-[200] macos-menu-glass text-white/90 flex items-center justify-between px-2.5 text-[13px] font-medium tracking-normal border-b border-white/[0.08]"
     >
       {/* Left Menu Section */}
       <div className="flex items-center gap-1 sm:gap-2 truncate">
-        {/* Synapse Logo Badge */}
-        <div
+        {/* Synapse Logo (opens Spotlight) */}
+        <button
           onClick={onOpenSpotlight}
-          className="flex items-center gap-1.5 sm:gap-2 cursor-pointer px-2 sm:px-2.5 py-1 rounded-xl bg-cyan-500/20 border border-cyan-400/40 hover:bg-cyan-500/30 transition-all text-white shrink-0"
+          className="flex items-center gap-1.5 sm:gap-2 cursor-pointer px-2 sm:px-2.5 py-1 rounded-md bg-white/[0.08] border border-white/10 hover:bg-white/[0.14] transition-all text-white shrink-0"
         >
-          <Sparkles size={15} className="text-cyan-400 animate-pulse" />
-          <span className="font-black tracking-widest text-xs sm:text-sm text-cyan-300 uppercase">SYNAPSE</span>
-        </div>
+          <Sparkles size={14} className="text-white/80" />
+        </button>
 
         {/* Active Application Name */}
-        <span className="font-extrabold text-white text-xs sm:text-sm uppercase px-1.5 sm:px-2 py-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer tracking-wider truncate">
-          {activeAppName ? activeAppName.toUpperCase() : 'DESKTOP'}
-        </span>
+        <button
+          onClick={onOpenSpotlight}
+          className="px-2 py-[5px] rounded-md hover:bg-white/10 transition-colors text-[13px] font-semibold text-white/90 truncate"
+        >
+          {activeAppName ? activeAppName : 'Desktop'}
+        </button>
 
         {/* Dropdown Menu Items */}
-        <div className="hidden lg:flex items-center gap-0.5 text-zinc-300 text-xs font-bold uppercase tracking-wider">
+        <div className="hidden lg:flex items-center">
           {(Object.keys(menuItems) as MenuKey[]).filter(Boolean).map((item) => (
             <div key={item} className="relative">
               <button
                 onClick={() => setOpenMenu(openMenu === item ? null : item)}
-                className={`px-2 py-1.5 rounded-lg flex items-center gap-0.5 transition-colors ${
-                  openMenu === item ? 'bg-white/20 text-white' : 'hover:bg-white/10 hover:text-white'
+                className={`px-2.5 py-[5px] rounded-md text-[13px] transition-colors ${
+                  openMenu === item ? 'text-white' : 'text-white/70 hover:text-white hover:bg-white/10'
                 }`}
               >
-                {item}
+                {item.charAt(0) + item.slice(1).toLowerCase()}
               </button>
 
               {openMenu === item && (
@@ -172,7 +174,7 @@ export default function MacOSMenuBar({
                         key={idx}
                         href={menuItem.href}
                         onClick={() => setOpenMenu(null)}
-                        className="block px-4 py-2 text-xs font-bold uppercase tracking-wider text-zinc-200 hover:bg-white/10 hover:text-cyan-300 transition-colors"
+                        className="block px-3.5 py-[5px] text-[13px] text-white/85 hover:bg-[var(--accent-primary)] hover:text-white transition-colors"
                       >
                         {menuItem.label}
                       </Link>
@@ -180,7 +182,7 @@ export default function MacOSMenuBar({
                       <button
                         key={idx}
                         onClick={() => menuItem.action && handleMenuAction(menuItem.action)}
-                        className="w-full text-left px-4 py-2 text-xs font-bold uppercase tracking-wider text-zinc-200 hover:bg-white/10 hover:text-cyan-300 transition-colors"
+                        className="w-full text-left px-3.5 py-[5px] text-[13px] text-white/85 hover:bg-[var(--accent-primary)] hover:text-white transition-colors"
                       >
                         {menuItem.label}
                       </button>
@@ -194,22 +196,22 @@ export default function MacOSMenuBar({
       </div>
 
       {/* Right Controls Section */}
-      <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+      <div className="flex items-center gap-1 shrink-0 text-white/80">
         {/* Voice AI Trigger Button */}
         <button
           onClick={onOpenVoiceAssistant}
-          className="flex items-center gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 border border-cyan-300/40 hover:scale-105 active:scale-95 text-white font-black text-[10px] sm:text-xs uppercase tracking-wider transition-all shadow-md"
+          className="flex items-center gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-md bg-white/[0.1] border border-white/15 hover:bg-white/[0.16] active:scale-95 text-white/90 font-medium text-[10px] sm:text-xs transition-all shadow-sm"
           title="SYNAPSE VOICE ENGINE"
         >
-          <Mic size={14} className="text-white animate-pulse" />
-          <span className="hidden sm:inline">VOICE ENGINE</span>
+          <Mic size={13} className="text-white/80" />
+          <span className="hidden sm:inline text-[11px] font-normal">Voice</span>
         </button>
 
         {/* Spotlight Search */}
         <button
           onClick={onOpenSpotlight}
           className="p-1.5 sm:p-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/15 text-white hover:text-cyan-300 transition-all"
-          title="SPOTLIGHT SEARCH (⌘SPACE)"
+          title="Spotlight Search"
         >
           <Search size={15} />
         </button>

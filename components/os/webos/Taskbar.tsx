@@ -15,30 +15,30 @@ interface TaskbarProps {
   apps: AppDefinition[];
 }
 
-export default function Taskbar({ 
-  openApps, 
-  activeApp, 
-  minimizedApps, 
-  onAppClick, 
-  onStartClick, 
+export default function Taskbar({
+  openApps,
+  activeApp,
+  minimizedApps,
+  onAppClick,
+  onStartClick,
   isStartOpen,
-  apps 
+  apps
 }: TaskbarProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const pinnedApps: AppId[] = [
-    'dashboard', 
-    'spendsense', 
-    'predictivear', 
-    'fpnastudio', 
-    'taxpilot', 
-    'vendoriq', 
-    'investiq', 
-    'explorer', 
-    'terminal', 
-    'calculator', 
-    'calendar', 
-    'notes', 
+    'dashboard',
+    'spendsense',
+    'predictivear',
+    'fpnastudio',
+    'taxpilot',
+    'vendoriq',
+    'investiq',
+    'explorer',
+    'terminal',
+    'calculator',
+    'calendar',
+    'notes',
     'music',
     'aibrain',
     'settings'
@@ -47,9 +47,9 @@ export default function Taskbar({
   const dockApps = Array.from(new Set([...pinnedApps, ...openApps]));
 
   return (
-    <div className="fixed bottom-2 sm:bottom-4 left-0 right-0 h-20 sm:h-24 flex items-end justify-center px-2 sm:px-4 z-[160] pointer-events-none max-w-full">
-      <motion.div 
-        className="macos-glass px-2.5 sm:px-4 py-2 sm:py-3 rounded-3xl flex items-center gap-2 sm:gap-3.5 shadow-[0_30px_70px_rgba(0,0,0,0.85)] pointer-events-auto border-2 border-white/25 relative max-w-[98vw] overflow-x-auto no-scrollbar"
+    <div className="fixed bottom-1.5 sm:bottom-3 left-0 right-0 h-20 flex items-end justify-center px-2 z-[160] pointer-events-none max-w-full">
+      <motion.div
+        className="macos-glass px-2 py-1.5 rounded-[22px] flex items-center gap-2 sm:gap-2.5 shadow-[0_18px_50px_rgba(0,0,0,0.55)] pointer-events-auto border-white/10 relative max-w-[98vw] overflow-x-auto no-scrollbar"
         initial={{ y: 60, opacity: 0, scale: 0.9 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
         transition={{ type: 'spring', damping: 20, stiffness: 220 }}
@@ -60,11 +60,11 @@ export default function Taskbar({
           onClick={onStartClick}
         >
           <div className="relative flex flex-col items-center">
-            <button 
-              className={`w-11 h-11 sm:w-13 sm:h-13 flex items-center justify-center rounded-2xl transition-all duration-300 border-2 ${
-                isStartOpen 
-                  ? 'bg-cyan-500/30 border-cyan-400 scale-105 shadow-lg shadow-cyan-500/40' 
-                  : 'bg-white/10 border-white/20 hover:bg-white/25 hover:scale-105 hover:border-white/40'
+            <button
+              className={`w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-[14px] transition-all duration-300 border ${
+                isStartOpen
+                  ? 'bg-white/20 border-white/25 scale-105 shadow-lg'
+                  : 'bg-white/10 border-white/10 hover:bg-white/20 hover:scale-105 hover:border-white/20'
               }`}
             >
               <LayoutGrid size={22} className="text-white drop-shadow-md" />
@@ -106,18 +106,18 @@ export default function Taskbar({
                 <motion.div
                   animate={{ scale }}
                   transition={{ type: 'spring', damping: 18, stiffness: 320 }}
-                  className={`w-11 h-11 sm:w-13 sm:h-13 rounded-2xl ${app.color} flex items-center justify-center border-2 border-white/30 shadow-2xl transition-colors ${
-                    isActive ? 'ring-4 ring-cyan-300 shadow-cyan-500/50' : 'hover:border-white/50'
+                  className={`w-11 h-11 sm:w-12 sm:h-12 rounded-[14px] ${app.color} flex items-center justify-center border-white/15 shadow-lg transition-colors will-change-transform ${
+                    isActive ? 'shadow-white/20' : 'hover:border-white/35'
                   } ${isMinimized ? 'opacity-50' : 'opacity-100'}`}
                 >
                   <app.icon size={22} className="text-white drop-shadow-md sm:size-[26px]" />
                 </motion.div>
-                
+
                 {isOpen && (
-                  <div 
+                  <div
                     className={`absolute bottom-0 w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full transition-all duration-300 ${
                       isActive ? 'bg-cyan-300 shadow-[0_0_12px_#67e8f9]' : 'bg-white/70'
-                    }`} 
+                    }`}
                   />
                 )}
 
@@ -137,13 +137,13 @@ export default function Taskbar({
           onClick={() => onAppClick('voice')}
         >
           <div className="relative flex flex-col items-center">
-            <button 
-              className="w-11 h-11 sm:w-13 sm:h-13 flex items-center justify-center rounded-2xl bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 border-2 border-cyan-300 shadow-lg shadow-cyan-500/40 hover:scale-105 transition-transform duration-200"
+            <button
+              className="w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-[14px] bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 border-white/20 shadow-lg hover:scale-105 active:scale-95 transition-transform duration-200"
             >
-              <Mic size={22} className="text-white animate-pulse sm:size-[26px]" />
+              <Mic size={22} className="text-white/90 sm:size-[26px]" />
             </button>
           </div>
-          
+
           <div className="hidden md:block absolute -top-14 left-1/2 -translate-x-1/2 px-3 py-1 bg-black/95 backdrop-blur-xl border border-white/20 rounded-xl text-xs font-black text-white uppercase tracking-wider whitespace-nowrap opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none shadow-2xl z-50">
             SYNAPSE VOICE
           </div>
