@@ -2,9 +2,9 @@
 
 > A premium, voice-centric executive operating system designed for high-stakes finance and data management.
 
-## Application to Dr. Kamal Ghansala
+## Core Architecture
 
-This repository contains the core neural engine and architecture for Synapse OS, formally presented to Dr. Kamal Ghansala. The system emphasizes zero-latency data processing, predictive market analytics, and high-fidelity voice authentication.
+This repository contains the core neural engine and architecture for Synapse OS. The system emphasizes zero-latency data processing, predictive market analytics, and high-fidelity voice authentication.
 
 ## Table of Contents
 
