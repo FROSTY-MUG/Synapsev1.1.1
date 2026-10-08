@@ -12,8 +12,11 @@ export default function VoiceApp() {
   const [response, setResponse] = useState('');
   const [isMuted, setIsMuted] = useState(false);
 
-  const recognitionRef = useRef<any>(null);
-  const synthRef = useRef<SpeechSynthesis | null>(null);
+  const transcriptRef = useRef('');
+
+  useEffect(() => {
+    transcriptRef.current = transcript;
+  }, [transcript]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -31,16 +34,23 @@ export default function VoiceApp() {
           }
           setTranscript(currentTranscript);
 
-          // Auto-submit if the user stops talking (since continuous is true)
           clearTimeout((window as any).speechTimeout);
           (window as any).speechTimeout = setTimeout(() => {
             if (recognitionRef.current) recognitionRef.current.stop();
           }, 2000);
         };
 
+        recognitionRef.current.onend = () => {
+          if (transcriptRef.current.trim() && state === 'listening') {
+             handleSpeechSubmitRef.current();
+          } else {
+             setState('idle');
+          }
+        };
+
         recognitionRef.current.onerror = (event: any) => {
           console.error('Speech recognition error', event.error);
-          setResponse(`Mic Error: ${event.error}. Please ensure microphone permissions are granted and you are not using Brave/Firefox which may block this API.`);
+          setResponse(`Mic Error: ${event.error}. Please ensure microphone permissions are granted.`);
           setState('error');
           setTimeout(() => setState('idle'), 5000);
         };
@@ -52,6 +62,12 @@ export default function VoiceApp() {
       if (recognitionRef.current) recognitionRef.current.abort();
     };
   }, []);
+
+  const handleSpeechSubmitRef = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    handleSpeechSubmitRef.current = handleSpeechSubmit;
+  }, [handleSpeechSubmit]);
 
   const toggleListening = () => {
     if (state === 'listening') {
