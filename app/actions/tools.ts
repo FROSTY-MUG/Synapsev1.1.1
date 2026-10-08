@@ -14,8 +14,10 @@ import {
  */
 export async function calculate(expression: string) {
   try {
-    // Simple, safe evaluation of mathematical expressions
-    // Using Function as a safer alternative to eval for simple math
+    // Strict regex validation to prevent code injection
+    if (!/^[0-9+\-*/().\s]+$/.test(expression)) {
+      throw new Error("Expression contains invalid characters. Only numbers and basic operators are allowed.");
+    }
     const result = new Function(`return ${expression}`)();
     return {
       expression,

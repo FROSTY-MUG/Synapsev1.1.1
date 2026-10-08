@@ -1,17 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, memo } from 'react';
 import { Bot, CheckCircle2, AlertCircle, RefreshCw, BrainCircuit, Target, ShieldAlert, Send, MessageSquare, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { orchestrateCFOClient } from '@/lib/orchestrator-client';
 import ReactMarkdown from 'react-markdown';
 
-export default function AgentView({ user }: { user: any }) {
+const AgentView = memo(function AgentView({ user }: { user: any }) {
   const [status, setStatus] = useState<'idle' | 'analyzing' | 'auditing' | 'correcting' | 'complete'>('idle');
   const [logs, setLogs] = useState<{agent: string, message: string, type: 'info' | 'error' | 'success'}[]>([]);
   const [query, setQuery] = useState('');
   const [finalOutput, setFinalOutput] = useState('');
   const [sources, setSources] = useState<any[]>([]);
 
-  const runOrchestration = async (e?: React.FormEvent) => {
+  const runOrchestration = useCallback(async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!query.trim()) return;
     if (!user?.orgId) {
@@ -73,7 +73,7 @@ export default function AgentView({ user }: { user: any }) {
       setLogs(prev => [...prev, { agent: 'System', message: 'Orchestration failed.', type: 'error' }]);
       setStatus('idle');
     }
-  };
+  }, [query, user]);
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
@@ -177,9 +177,11 @@ export default function AgentView({ user }: { user: any }) {
       </div>
     </div>
   );
-}
+});
 
-function AgentCard({ name, role, active }: { name: string, role: string, active: boolean }) {
+export default AgentView;
+
+const AgentCard = memo(function AgentCard({ name, role, active }: { name: string, role: string, active: boolean }) {
   return (
     <div className={cn(
       "flex items-center justify-between p-3 rounded-lg border transition-all",
@@ -192,4 +194,4 @@ function AgentCard({ name, role, active }: { name: string, role: string, active:
       <span className="text-xs text-zinc-500 bg-zinc-900 px-2 py-1 rounded">{role}</span>
     </div>
   );
-}
+});

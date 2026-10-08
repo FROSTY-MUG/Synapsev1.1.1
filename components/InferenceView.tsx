@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, memo } from 'react';
 import { Code2, Play, Box, DatabaseZap, CheckCircle2, ShieldCheck, Search, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { verifyFinancialStatement } from '@/lib/orchestrator-client';
 
-export default function InferenceView() {
+const InferenceView = memo(function InferenceView() {
   const [isExecuting, setIsExecuting] = useState(false);
   const [result, setResult] = useState<string | null>(null);
   const [cacheHit, setCacheHit] = useState(false);
@@ -13,7 +13,7 @@ export default function InferenceView() {
   const [coveSteps, setCoveSteps] = useState<any[]>([]);
   const [coveInput, setCoveInput] = useState('Burn rate is up 10% due to AWS.');
 
-  const runCove = async () => {
+  const runCove = useCallback(async () => {
     setCoveStatus('drafting');
     setCoveSteps([]);
     
@@ -35,7 +35,7 @@ export default function InferenceView() {
       console.error("CoVe failed:", error);
       setCoveStatus('idle');
     }
-  };
+  }, [coveInput]);
 
   const codeSnippet = `def calculate_variance(budget, actual):
     """
@@ -55,7 +55,7 @@ actual_q3 = 2400000
 result = calculate_variance(budget_q3, actual_q3)
 print(f"Variance: $\\{result['variance_amount']:,.2f} (\\{result['variance_percent']}%)")`;
 
-  const handleExecute = () => {
+  const handleExecute = useCallback(() => {
     setIsExecuting(true);
     setResult(null);
     setCacheHit(false);
@@ -66,7 +66,7 @@ print(f"Variance: $\\{result['variance_amount']:,.2f} (\\{result['variance_perce
       setIsExecuting(false);
       setCacheHit(true); // Next time it would be a cache hit
     }, 1500);
-  };
+  }, []);
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -211,9 +211,11 @@ print(f"Variance: $\\{result['variance_amount']:,.2f} (\\{result['variance_perce
       </div>
     </div>
   );
-}
+});
 
-function StatusRow({ label, value, active }: { label: string, value: string, active: boolean }) {
+export default InferenceView;
+
+const StatusRow = memo(function StatusRow({ label, value, active }: { label: string, value: string, active: boolean }) {
   return (
     <div className="flex items-center justify-between text-sm">
       <span className="text-zinc-400">{label}</span>
@@ -223,4 +225,4 @@ function StatusRow({ label, value, active }: { label: string, value: string, act
       </div>
     </div>
   );
-}
+});
