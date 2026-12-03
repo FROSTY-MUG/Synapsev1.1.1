@@ -40,3 +40,8 @@ Please **do not** open a public GitHub issue for security vulnerabilities.
 ## Known Accepted Risks
 - `postcss <= 8.5.22` (High, transitive via Next.js CSS pipeline): No non-breaking upstream patch in `next@15.5.x`; mitigated by build-time-only execution (not exposed to untrusted runtime input).
 - `firebase-tools` transitive advisories (Moderate, devDependency only): Used strictly for local/CLI deployment, never bundled in production runtime.
+
+## Incident Record & Remediation
+- **2026-12-03**: GitHub Secret Scanning flagged a Resend API key in `.env.example` (Alert #2) and a Google/Firebase API key in `firebase-applet-config.json` (Alert #1), alongside historical `.env.example` provider keys (`4DsJmji2...`, `AQ.Ab8RN6...`, `UN4L2PKG...`, `d78bpe1r...`, `f8a20895...`).
+- **Remediation**: All keys were revoked at their providers, replaced with empty placeholders in `.env.example` and `firebase-applet-config.json`, purged from git history via `git filter-repo`, and guarded by `.git/hooks/pre-commit` + CI `secret-scan`.
+- **Firebase Web Keys**: Standard Firebase web `apiKey` values are public by design and MUST be restricted by HTTP referrer and API restrictions in Google Cloud Console.
