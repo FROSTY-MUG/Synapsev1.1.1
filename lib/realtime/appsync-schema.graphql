@@ -1,0 +1,31 @@
+type Position @aws_cognito_user_pools {
+  symbol: String!
+  shares: Float!
+  marketValue: Float!
+  updatedAt: AWSDateTime!
+}
+
+type Transaction @aws_cognito_user_pools {
+  id: ID!
+  amount: Float!
+  category: String!
+  occurredAt: AWSDateTime!
+}
+
+type NetWorthSnapshot @aws_cognito_user_pools {
+  userId: ID!
+  netWorth: Float!
+  totalCash: Float!
+  totalInvestments: Float!
+  asOf: AWSDateTime!
+}
+
+type Mutation {
+  updatePosition(symbol: String!, shares: Float!, marketValue: Float!): Position
+  createTransaction(id: ID!, amount: Float!, category: String!): Transaction
+}
+
+type Subscription {
+  onPositionChanged: Position @aws_subscribe(mutations: ["updatePosition"])
+  onTransactionCreated: Transaction @aws_subscribe(mutations: ["createTransaction"])
+}

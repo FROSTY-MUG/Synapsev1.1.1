@@ -10,7 +10,16 @@ import { db } from '@/lib/firebase';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { ingestDocument } from '@/app/actions/knowledge';
 
-const ai = new GoogleGenAI({ apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || 'MISSING_API_KEY' });
+// Ephemeral token fetcher — never expose GEMINI_API_KEY in client code
+async function fetchEphemeralVoiceToken() {
+  const res = await fetch('/api/voice/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId: 'master-admin', role: 'admin' }),
+  });
+  if (!res.ok) throw new Error('Failed to obtain ephemeral voice token');
+  return res.json();
+}
 
 const openAppTool: FunctionDeclaration = {
   name: "open_app",
