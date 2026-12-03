@@ -1,54 +1,52 @@
-# Synapse OS Architecture Specification
+# Synapse OS Architecture
 
-## 1. Architectural Philosophy
+Synapse OS is a voice-first, AI-powered Financial Operating System ("AI CFO") built on Next.js 15, React 19, TypeScript, PostgreSQL (`pgvector`), and the Google Gemini Live API.
 
-The architecture of Synapse OS is fundamentally designed around the concept of a "Neural Engine"—a tripartite system that processes input, infers meaning and prediction, and acts upon the world. It is highly decoupled, ensuring that failure in one domain does not compromise the security or integrity of the whole.
+## 1. Three-Layer Neural Architecture
 
-## 2. Core Layers and Mechanics
+1. **Generative Layer**: Multimodal synthesis, executive financial narratives, and bidirectional voice interaction powered by `gemini-3.8-live` and `gemini-3.5-transcribe-live`.
+2. **Inference Layer**: Real-time financial computation—QBurns cash burn & runway forecasting, InvestIQ portfolio scoring, Net Worth consolidation, and anomaly detection.
+3. **Agentic Layer**: Intent-driven command routing (`lib/voice/command-router.ts`) that maps verified voice commands to financial modules, enforces RBAC permissions, and logs every execution to the audit trail.
 
-### 2.1 The Generative Layer
-**Purpose:** To handle all human-computer interactions, primarily focusing on the synthesis of complex executive summaries and the interpretation of natural language commands.
-- **How it Works:** When a voice command is authenticated, it is transcribed to text. This text is fed into a Large Language Model (LLM) fine-tuned on financial and executive terminology. The layer processes the intent and routes the command to the appropriate subsystem.
-- **Languages/Tools:** Python, LangChain, OpenAI/Anthropic APIs, TypeScript for relay.
-
-### 2.2 The Inference Layer
-**Purpose:** The analytical brain of the system, responsible for predicting market trends through high-dimensionality data analysis.
-- **How it Works:** This layer continuously ingests data streams from various financial markets (stocks, crypto, commodities). It utilizes time-series forecasting models and sentiment analysis on global news feeds to generate predictive confidence scores.
-- **Languages/Tools:** Python, TensorFlow/PyTorch, Pandas, NumPy.
-
-### 2.3 The Agentic Layer
-**Purpose:** To deploy autonomous agents capable of performing real-world tasks, such as financial allocations, data scraping, or system maintenance.
-- **How it Works:** Based on the directives from the Generative Layer and the data from the Inference Layer, the Agentic Layer spins up isolated, goal-oriented micro-agents. These agents interact with external APIs (e.g., brokerage APIs, AWS services) to execute the required actions, reporting back upon completion or failure.
-- **Languages/Tools:** TypeScript, Node.js, specialized agent frameworks.
-
-## 3. Security and Voice Authentication Pipeline
-
-Security is not an afterthought; it is the foundation. The primary vector of authentication is biometric voice mapping.
-
-1. **Phase 1: Calibration:** During the first boot, the system requests a voice sample. The WebAudio API captures this and extracts specific acoustic features (pitch, tone, cadence, frequency). This creates a hashed "Voice Print".
-2. **Phase 2: Persistent Listening:** The client-side application utilizes a lightweight audio processor to constantly monitor the environment, specifically listening for the wake word or command phrases.
-3. **Phase 3: Authentication Match:** When a command is detected, the audio is compared against the hashed Voice Print. If the match confidence exceeds 99.9%, the command is authorized and passed to the Generative Layer. If it fails, the system logs an unauthorized access attempt and remains silent.
-
-## 4. Data Flow Architecture
+## 2. Live Voice Pipeline
 
 ```mermaid
-graph TD
-    A[Executive Admin Voice] -->|WebAudio API| B(Client-Side Relay)
-    B -->|WebSocket/TLS| C{Voice Authentication Module}
-    C -->|Match Failed| D[Access Denied / Silent Log]
-    C -->|Match Success| E[Command Router]
-    E --> F[Generative Layer]
-    E --> G[Inference Layer]
-    E --> H[Agentic Layer]
-    G -->|Data & Analytics| F
-    F -->|Executive Summary| B
-    H -->|Action Execution| I[External APIs/Vault]
-    I -->|Confirmation| H
-    H -->|Status Update| F
+sequenceDiagram
+    participant Browser as Browser Mic (16kHz PCM16)
+    participant TokenAPI as POST /api/voice/token
+    participant WS as Voice WebSocket / Session
+    participant Liveness as Liveness & VAD Gate
+    participant Gemini as Gemini Live API (3.5-transcribe / 3.8-live)
+    participant Agent as Agentic Command Router
+
+    Browser->>TokenAPI: Request short-lived ephemeral token
+    TokenAPI-->>Browser: Signed HS256 token (5m TTL) + VAD/Vocab config
+    Browser->>WS: Connect with Bearer ephemeral token
+    Browser->>WS: Stream PCM16 audio chunks
+    WS->>Liveness: Verify RMS, ZCR, dynamic range (anti-replay)
+    WS->>Gemini: Stream audio with finance vocabulary biasing
+    Gemini-->>WS: Incremental transcript + spoken response
+    WS->>Agent: Route command (RBAC + Liveness check)
+    Agent-->>Browser: Spoken + visual response + Audit log
 ```
 
-## 5. Infrastructure and Deployment
+## 3. Real-Time Market Data & Caching Chain
 
-Synapse OS is designed to be deployed in a highly secure, air-gapped or tightly firewalled environment.
-- **Hosting:** Dockerized containers orchestrated via Kubernetes for maximum uptime and scalability of the Agentic Layer.
-- **Database:** PostgreSQL for persistent relational data, Redis for high-speed caching of inference models and session states.
+```mermaid
+flowchart LR
+    UI["Dashboard / InvestIQ / Net Worth"] --> API["/api/market/* & /api/finance/*"]
+    API --> Cache{"60s LRU Cache"}
+    Cache -- Hit --> ReturnFresh["Return Cached Quote"]
+    Cache -- Miss --> Yahoo["1. Yahoo Finance (Primary)"]
+    Yahoo -- Fail --> AV["2. Alpha Vantage (Fallback)"]
+    AV -- Fail --> Finnhub["3. Finnhub (Fallback)"]
+    Finnhub -- Fail --> Stale{"Stale Cache?"}
+    Stale -- Yes --> ReturnStale["Return Stale Data + asOf Timestamp"]
+    Stale -- No --> Error["502 Graceful Error"]
+```
+
+## 4. Database & RBAC Overview
+
+- **PostgreSQL (`lib/pg.ts`)**: Stores `portfolio_holdings`, `cash_accounts`, `cash_transactions`, and `knowledge_base` (`pgvector` 768-dim embeddings).
+- **RBAC (`lib/auth/rbac.ts`)**: Dynamic roles (`admin`, `cfo`, `analyst`, `viewer`) with granular permissions (`voice:connect`, `voice:execute`, `voice:sensitive`, `finance:read`, `portfolio:analyze`, `qburns:read`, `audit:read`).
+- **Audit Logging (`lib/audit.ts`)**: Records every agentic execution with `userId`, `orgId`, `prompt`, `retrievedData`, `response`, and `timestamp`.

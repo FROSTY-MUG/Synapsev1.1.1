@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use Synapse OS in your research or project, please cite it as below."
+title: "Synapse OS: Voice-First AI Financial Operating System"
+version: 1.2.0
+date-released: 2026-12-03
+url: "https://github.com/FROSTY-MUG/Synapsev1.1.1"
+license: MIT
+authors:
+  - family-names: "Arora"
+    given-names: "Aryan"
+    alias: "FROSTY-MUG"
+keywords:
+  - fintech
+  - ai-cfo
+  - nextjs
+  - gemini-live-api
+  - voice-assistant
+notes: "Winner of 1st Place at FinCortex (Zaggle x COMET'26), IIT Roorkee."

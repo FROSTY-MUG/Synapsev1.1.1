@@ -1,94 +1,77 @@
-# Synapse OS: The Neural Engine for Elite Operations
+# Synapse OS — Voice-First AI Financial Operating System
 
-![Version](https://img.shields.io/badge/version-v1.1.1-blue.svg)
-![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)
-![Security](https://img.shields.io/badge/security-zero--trust-red.svg)
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+[![CodeQL & Security](https://github.com/FROSTY-MUG/Synapsev1.1.1/actions/workflows/codeql.yml/badge.svg)](https://github.com/FROSTY-MUG/Synapsev1.1.1/actions/workflows/codeql.yml)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=next.js)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue?logo=typescript)](https://www.typescriptlang.org/)
+[![Tests](https://img.shields.io/badge/Tests-13%20Passing-emerald)](tests/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
+[![FinCortex Winner](https://img.shields.io/badge/FinCortex-1st%20Place%20%40%20IIT%20Roorkee-gold)](https://github.com/FROSTY-MUG/Synapsev1.1.1)
 
-> **"In environments where milliseconds and absolute precision dictate success, traditional graphical user interfaces are a liability."**
-
----
-
-## Table of Contents
-1. [Executive Value Proposition](#executive-value-proposition)
-2. [Strategic Advantages](#strategic-advantages)
-3. [System Architecture](#system-architecture)
-4. [Deployment and Integration](#deployment-and-integration)
-5. [Documentation](#documentation)
-6. [Contributing](#contributing)
-7. [Security and Confidentiality](#security-and-confidentiality)
-8. [License](#license)
+**Synapse OS** is a voice-first, AI-powered Financial Operating System ("AI CFO") built on Next.js 15, React 19, TypeScript, PostgreSQL (`pgvector`), and the Google Gemini Live API. Winner of **FinCortex 1st Place at IIT Roorkee (Zaggle × COMET'26)**.
 
 ---
 
-## Executive Value Proposition
+## Key Features
 
-Welcome to **Synapse OS**. Designed exclusively for High-Net-Worth Individuals (HNWIs), family offices, and elite institutional managers, Synapse OS represents the apex of executive data management. 
+- **Live Voice Pipeline (Gemini Live API)**:
+  - Real-time speech-to-text streaming via `gemini-3.5-transcribe-live` and bidirectional voice conversation via `gemini-3.8-live`.
+  - Ephemeral HS256 token authentication (`POST /api/voice/token`) — `GEMINI_API_KEY` is never exposed to the browser.
+  - Voice Activity Detection (VAD) with barge-in interruption, automatic language detection, finance vocabulary biasing, and anti-replay liveness verification.
+- **Real-Time Financial Data**:
+  - Multi-provider market data chain: **Yahoo Finance** (primary, free) → **Alpha Vantage** → **Finnhub** → **60s LRU Cache** with `data as of <time>` fallback.
+  - **Net Worth Consolidation**: Live valuation of tracked holdings + PostgreSQL cash accounts.
+  - **QBurns (Cash Burn & Runway)**: Real-time burn rate and runway forecasting from PostgreSQL transactions.
+  - **InvestIQ Scoring**: Live portfolio diversification, momentum, and liquidity scoring.
+- **Enterprise Security & RBAC**:
+  - Dynamic Role-Based Access Control (`admin`, `cfo`, `analyst`, `viewer`) and immutable audit logging.
 
-Synapse OS mitigates friction by introducing a secure, voice-driven **Neural Engine**. It empowers the Master Admin to orchestrate complex predictive analytics, deploy autonomous financial agents, and synthesize vast oceans of market data through seamless, natural language commands. 
+---
 
-## Strategic Advantages
+## Tech Stack
 
-### 1. Zero-Latency Execution
-By bypassing traditional point-and-click interfaces, Synapse OS translates human intent directly into computational action. The system's **Voice Authentication Pipeline** ensures that commands are parsed and executed instantly, providing a critical time advantage in volatile markets.
+| Layer | Technology |
+| :--- | :--- |
+| **Framework** | Next.js 15 (App Router), React 19, TypeScript (Strict) |
+| **AI & Voice** | Google Gemini Live API (`gemini-3.5-transcribe-live`, `gemini-3.8-live`) |
+| **Market Data** | Yahoo Finance, Alpha Vantage, Finnhub, 60s In-Memory LRU Cache |
+| **Database** | PostgreSQL + `pgvector`, Firebase Firestore |
+| **Testing** | Vitest, WebSocket (`ws`) integration & E2E suites |
 
-### 2. Autonomous Agentic Allocation
-Synapse OS is not merely an analytical tool; it is an active participant in your operational success. The **Agentic Layer** allows for the deployment of secure micro-agents that interface with global financial APIs, executing trades, managing portfolios, and rebalancing assets entirely autonomously based on your strategic directives.
+---
 
-### 3. High-Dimensionality Inference
-The proprietary **Inference Layer** continuously digests global market data, news sentiment, and economic indicators. It utilizes advanced machine learning models to synthesize this data into predictive trends, delivering highly concise, actionable executive summaries directly to the Master Admin.
+## Quickstart
 
-## System Architecture
+```bash
+# 1. Install dependencies
+npm install
 
-Synapse OS is built upon a highly decoupled, tripartite architecture ensuring maximum security and scalability:
+# 2. Configure environment
+cp .env.example .env.local
+# Add your GEMINI_API_KEY, VOICE_TOKEN_SECRET, and optional POSTGRES_URL
 
-1. **The Generative Layer:** The communicative interface, responsible for interpreting complex directives and providing high-fidelity verbal feedback.
-2. **The Inference Layer:** The analytical core, processing quantitative data to generate predictive confidence intervals.
-3. **The Agentic Layer:** The execution matrix, securely interacting with external financial ecosystems.
+# 3. Run development server
+npm run dev
 
-*For an in-depth architectural breakdown, see the [Architecture Overview](docs/architecture.md).*
+# 4. Run tests & production build
+npm test
+npm run build
+```
 
-## Deployment and Integration
+---
 
-Synapse OS requires a highly secure, controlled deployment environment. It is engineered to operate seamlessly on premium, air-gapped server infrastructure or dedicated, highly-secured cloud instances.
+## Architecture & Documentation
 
-### Initialization Protocol
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the three-layer neural model, Mermaid data-flow diagrams, and voice pipeline.
 
-1. **Secure Repository Access:** Authorized personnel only.
-   ```bash
-   git clone https://github.com/your-org/synapse-os.git
-   cd synapse-os
-   npm install
-   ```
+- [Architecture](docs/ARCHITECTURE.md)
+- [API Reference](docs/API.md)
+- [Security](docs/SECURITY.md)
+- [Changelog](docs/CHANGELOG.md)
+- [Contributing](docs/CONTRIBUTING.md)
+- [Code of Conduct](docs/CODE_OF_CONDUCT.md)
 
-2. **Environment Configuration:** Strict integration of API keys for proprietary neural models and financial institutions. Copy `.env.example` to `.env.local` and configure.
-   ```bash
-   cp .env.example .env.local
-   ```
+---
 
-3. **Biometric Boot Sequence:** 
-   ```bash
-   npm run dev
-   ```
-   > **Note:** Upon first launch, the system requires absolute silence to accurately calibrate the Master Admin's vocal frequency for the biometric lock.
+## Screenshots
 
-## Documentation
-
-A comprehensive suite of documentation is available in the `/docs` directory:
-- [Executive Summary](docs/executive_summary.md)
-- [Architecture & Data Flow](docs/architecture.md)
-- [Client-Side Specifications](docs/client_side.md)
-- [Deployment & Infrastructure](docs/deployment.md)
-- [API Integration Guidelines](docs/api_reference.md)
-
-## Contributing
-
-While Synapse OS is heavily restricted, authorized maintainers must adhere to our rigorous standards. Please review our [Code of Conduct](CODE_OF_CONDUCT.md) and ensure absolute precision in all modifications.
-
-## Security and Confidentiality
-
-The architecture, logic, and operational capabilities of Synapse OS are strictly confidential. All users and maintainers are bound by the highest standards of professional discretion. For vulnerability reporting, refer strictly to [SECURITY.md](SECURITY.md).
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+> *Placeholder: Add Synapse OS Desktop Shell, QBurns Runway Dashboard, and Live Voice Assistant screenshots/GIFs here.*
