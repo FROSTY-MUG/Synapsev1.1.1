@@ -12,6 +12,7 @@ export async function logAuditTrail(
     await addDoc(collection(db, 'audit_logs'), {
       userId,
       orgId,
+      action: 'rag_query',
       prompt,
       retrievedData: JSON.stringify(retrievedData),
       response,

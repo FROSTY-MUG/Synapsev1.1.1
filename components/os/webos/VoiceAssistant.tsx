@@ -286,7 +286,7 @@ export default function VoiceAssistant({ user, onClose }: { user: any, onClose: 
             if (message.toolCall) {
               const functionCalls = message.toolCall.functionCalls;
               if (functionCalls) {
-                const responses = [];
+                const responses: Array<{ id?: string; name?: string; response: Record<string, unknown> }> = [];
                 for (const call of functionCalls) {
                   if (call.name === 'open_app') {
                     let appId = (call.args as any).appId as string;

@@ -313,7 +313,7 @@ export default function Dashboard({ user, liveFeed = [] }: { user: any, liveFeed
                     contentStyle={ChartTooltipStyle}
                     itemStyle={{ fontSize: '11px', fontWeight: 600, color: 'var(--accent-primary)' }}
                     labelStyle={{ color: 'var(--text-ghost)', marginBottom: '4px', fontSize: '10px', fontWeight: 600, textTransform: 'uppercase' as const }}
-                    formatter={(value: number) => [`₹${value.toLocaleString()}`, 'Spend']}
+                    formatter={(value: unknown) => [`₹${Number(value ?? 0).toLocaleString()}`, 'Spend']}
                     cursor={{ fill: 'rgba(255,255,255,0.02)' }}
                   />
                   <Bar dataKey="spend" fill="url(#colorSpend)" radius={[6, 6, 0, 0]} />
@@ -375,7 +375,7 @@ export default function Dashboard({ user, liveFeed = [] }: { user: any, liveFeed
                         contentStyle={ChartTooltipStyle}
                         itemStyle={{ fontSize: '11px', fontWeight: 600, color: 'var(--accent-purple)' }}
                         labelStyle={{ color: 'var(--text-ghost)', fontSize: '10px', fontWeight: 600 }}
-                        formatter={(value: number) => [`$${value.toLocaleString()}`, 'Price']}
+                        formatter={(value: unknown) => [`$${Number(value ?? 0).toLocaleString()}`, 'Price']}
                       />
                       <Line 
                         type="monotone" 

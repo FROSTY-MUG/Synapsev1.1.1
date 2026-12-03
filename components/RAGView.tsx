@@ -24,14 +24,25 @@ export default function RAGView({ user }: { user: any }) {
         user.role || 'viewer'
       );
       
-      setResult({
-        type: 'hybrid',
-        sql: "DYNAMIC_QUERY_ANALYSIS_ACTIVE",
-        textContext: `Retrieved ${response.sources.length} relevant sources from knowledge base.`,
-        graphContext: "Entity resolution performed on retrieved nodes.",
-        summary: response.text,
-        sources: response.sources
-      });
+      if (typeof response === 'string') {
+        setResult({
+          type: 'hybrid',
+          sql: "ACCESS_RESTRICTED",
+          textContext: "Permission check enforced.",
+          graphContext: "Entity resolution skipped.",
+          summary: response,
+          sources: []
+        });
+      } else {
+        setResult({
+          type: 'hybrid',
+          sql: "DYNAMIC_QUERY_ANALYSIS_ACTIVE",
+          textContext: `Retrieved ${response.sources.length} relevant sources from knowledge base.`,
+          graphContext: "Entity resolution performed on retrieved nodes.",
+          summary: response.text,
+          sources: response.sources
+        });
+      }
     } catch (error) {
       console.error("RAG search failed:", error);
     } finally {

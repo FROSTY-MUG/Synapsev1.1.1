@@ -26,10 +26,57 @@ export default function Calculator() {
 
   const handleEqual = () => {
     try {
-      const result = eval(equation + display);
-      setDisplay(result.toString());
+      const expr = (equation + display).replace(/\s+/g, '');
+      if (!/^[0-9+\-*/%.()]+$/.test(expr)) {
+        setDisplay('Error');
+        return;
+      }
+      // Safe recursive-descent arithmetic evaluator (no eval)
+      let pos = 0;
+      const parseExpr = (): number => {
+        let left = parseTerm();
+        while (pos < expr.length && (expr[pos] === '+' || expr[pos] === '-')) {
+          const op = expr[pos++];
+          const right = parseTerm();
+          left = op === '+' ? left + right : left - right;
+        }
+        return left;
+      };
+      const parseTerm = (): number => {
+        let left = parseFactor();
+        while (pos < expr.length && (expr[pos] === '*' || expr[pos] === '/' || expr[pos] === '%')) {
+          const op = expr[pos++];
+          const right = parseFactor();
+          if ((op === '/' || op === '%') && right === 0) throw new Error('Div0');
+          left = op === '*' ? left * right : op === '/' ? left / right : left % right;
+        }
+        return left;
+      };
+      const parseFactor = (): number => {
+        if (expr[pos] === '+') { pos++; return parseFactor(); }
+        if (expr[pos] === '-') { pos++; return -parseFactor(); }
+        if (expr[pos] === '(') {
+          pos++;
+          const val = parseExpr();
+          if (expr[pos] !== ')') throw new Error('Paren');
+          pos++;
+          return val;
+        }
+        const start = pos;
+        while (pos < expr.length && /[0-9.]/.test(expr[pos])) pos++;
+        if (start === pos) throw new Error('Num');
+        const num = Number(expr.slice(start, pos));
+        if (!Number.isFinite(num)) throw new Error('NaN');
+        return num;
+      };
+      const result = parseExpr();
+      if (pos !== expr.length || !Number.isFinite(result)) {
+        setDisplay('Error');
+        return;
+      }
+      setDisplay(String(Number(result.toFixed(10))));
       setEquation('');
-    } catch (e) {
+    } catch {
       setDisplay('Error');
     }
   };

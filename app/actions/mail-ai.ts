@@ -65,7 +65,7 @@ Respond ONLY with a valid JSON array matching this structure:
       try {
         const ai = new GoogleGenAI({ apiKey: key });
         const res = await ai.models.generateContent({
-          model: 'gemini-1.5-flash',
+          model: 'gemini-2.5-flash',
           contents: prompt,
           config: {
             responseMimeType: 'application/json'

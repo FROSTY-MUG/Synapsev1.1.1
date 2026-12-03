@@ -44,7 +44,7 @@ export default function AppWindow({
   }, []);
 
   const handleHeaderMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!headerRef.current) return;
+    if (isMobile || !headerRef.current) return;
     const rect = headerRef.current.getBoundingClientRect();
     const relativeX = e.clientX - rect.left;
     const isRightHalf = relativeX > rect.width / 2;
@@ -60,30 +60,33 @@ export default function AppWindow({
       {/* Close (Cross) */}
       <button
         onClick={(e) => { e.stopPropagation(); onClose(); }}
-        className={`w-3 h-3 rounded-full flex items-center justify-center transition-all ${
-          isActive ? 'bg-[#ff5f56] hover:bg-[#ff3b30] hover:scale-110 shadow-sm shadow-red-500/30' : 'bg-zinc-600'
+        aria-label={`Close ${app.name}`}
+        className={`w-6 h-6 md:w-4 md:h-4 rounded-full flex items-center justify-center transition-all ${
+          isActive ? 'bg-[#ff5f56] hover:bg-[#ff3b30] md:hover:scale-125 shadow-md shadow-red-500/40' : 'bg-zinc-600'
         }`}
         title="CLOSE (✕)"
       >
-        <X size={10} className={`text-black font-extrabold transition-opacity ${hoverLights ? 'opacity-100' : 'opacity-70'}`} />
+        <X size={11} className={`text-black font-extrabold transition-opacity ${hoverLights || isMobile ? 'opacity-100' : 'opacity-70'}`} />
       </button>
 
       {/* Minimize */}
       <button
         onClick={(e) => { e.stopPropagation(); onMinimize(); }}
-        className={`w-3 h-3 rounded-full flex items-center justify-center transition-all ${
-          isActive ? 'bg-[#ffbd2e] hover:bg-[#ffcc00] hover:scale-110 shadow-sm shadow-amber-500/30' : 'bg-zinc-600'
+        aria-label={`Minimize ${app.name}`}
+        className={`w-6 h-6 md:w-4 md:h-4 rounded-full flex items-center justify-center transition-all ${
+          isActive ? 'bg-[#ffbd2e] hover:bg-[#ffcc00] md:hover:scale-125 shadow-md shadow-amber-500/40' : 'bg-zinc-600'
         }`}
         title="MINIMIZE (−)"
       >
-        <Minus size={10} className={`text-black font-extrabold transition-opacity ${hoverLights ? 'opacity-100' : 'opacity-70'}`} />
+        <Minus size={11} className={`text-black font-extrabold transition-opacity ${hoverLights || isMobile ? 'opacity-100' : 'opacity-70'}`} />
       </button>
 
       {/* Extend / Maximize */}
       <button
         onClick={(e) => { e.stopPropagation(); onMaximize(); }}
-        className={`w-3 h-3 rounded-full flex items-center justify-center transition-all ${
-          isActive ? 'bg-[#27c93f] hover:bg-[#34c759] hover:scale-110 shadow-sm shadow-emerald-500/30' : 'bg-zinc-600'
+        aria-label={`Maximize ${app.name}`}
+        className={`hidden md:flex w-4 h-4 rounded-full items-center justify-center transition-all ${
+          isActive ? 'bg-[#27c93f] hover:bg-[#34c759] hover:scale-125 shadow-md shadow-emerald-500/40' : 'bg-zinc-600'
         }`}
         title="EXTEND / MAXIMIZE (⤢)"
       >
@@ -98,21 +101,20 @@ export default function AppWindow({
       dragMomentum={false}
       dragControls={dragControls}
       dragListener={false}
-      initial={{ opacity: 0, scale: 0.88, y: 40, filter: 'blur(8px)' }}
-      animate={{
-        opacity: 1,
-        scale: 1,
+      initial={{ opacity: 0, scale: 0.94, y: 24 }}
+      animate={{ 
+        opacity: 1, 
+        scale: 1, 
         y: 0,
-        filter: 'blur(0px)',
         zIndex: zIndex,
         width: isMaximized || isMobile ? '100vw' : '84vw',
-        height: isMaximized || isMobile ? 'calc(100vh - 32px)' : 'calc(100vh - 175px)',
-        top: isMaximized || isMobile ? '32px' : '48px',
+        height: isMobile ? 'calc(100dvh - 116px)' : isMaximized ? 'calc(100dvh - 40px)' : 'calc(100dvh - 175px)',
+        top: isMaximized || isMobile ? '40px' : '55px',
         left: isMaximized || isMobile ? '0px' : '8vw',
-        borderRadius: isMaximized || isMobile ? 0 : 22
+        borderRadius: isMaximized || isMobile ? 0 : 20
       }}
-      exit={{ opacity: 0, scale: 0.88, y: 40, filter: 'blur(8px)' }}
-      transition={{
+      exit={{ opacity: 0, scale: 0.94, y: 24 }}
+      transition={{ 
         type: 'tween',
         duration: 0.18,
         ease: 'easeOut'

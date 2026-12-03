@@ -1,13 +1,12 @@
 node_modules/
 .next/
+out/
 coverage/
 .DS_Store
 *.log
+*.tsbuildinfo
 .env*
 .env.local
 .env*.local
 !.env.example
-*.pem
-*.key
-credentials.json
-.aider*
+.claude/

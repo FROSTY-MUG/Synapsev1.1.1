@@ -2,6 +2,141 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: userId (from Firebase Auth UID)
+    // Fields:
+    //   - uid: string (required, immutable, == userId, <= 128 chars)
+    //   - email: string (required, valid email, <= 255 chars)
+    //   - displayName: string (optional, <= 100 chars)
+    //   - role: string (required, 'viewer' | 'editor' on create; 'admin' | 'viewer' | 'editor' on update by admin)
+    //   - orgId: string (required, <= 100 chars, immutable for non-admins)
+    //   - backgroundUrl: string (optional, valid http/https URL or "", <= 2000 chars)
+    //   - voiceRegistered: bool (optional)
+    //   - createdAt: string | timestamp (optional, immutable if present)
+    //   (Note: plaintext apiKeys are explicitly forbidden)
+    //
+    // Collection: organizations
+    // Document ID: orgId
+    // Fields:
+    //   - name: string (required, 1..120 chars)
+    //   - industry: string (optional, <= 100 chars)
+    //   - currency: string (optional, <= 20 chars)
+    //   - createdAt: string | timestamp (optional, immutable if present)
+    //
+    // Collection: transactions
+    // Document ID: transactionId
+    // Fields:
+    //   - orgId: string (required, immutable, <= 100 chars)
+    //   - type: string (required, 'inflow' | 'outflow')
+    //   - amount: number (required, > 0)
+    //   - currency: string (optional, <= 10 chars)
+    //   - category: string (optional, <= 100 chars)
+    //   - vendor: string (optional, <= 100 chars)
+    //   - status: string (optional, 'pending' | 'completed' | 'failed' | 'flagged')
+    //   - timestamp: string (required, ISO-8601, <= 40 chars, immutable)
+    //   - description: string (optional, <= 1000 chars)
+    //   - embedding: list (optional, <= 2000 items)
+    //   - pineconeIndexed: bool (optional)
+    //   - isAnomaly: bool (optional)
+    //   - narrative: string (optional, <= 2000 chars)
+    //   - flagReason: string (optional, <= 1000 chars)
+    //   - flaggedAt: string (optional, ISO-8601, <= 40 chars)
+    //
+    // Collection: invoices
+    // Document ID: invoiceId
+    // Fields:
+    //   - orgId: string (required, immutable, <= 100 chars)
+    //   - type: string (required, 'payable' | 'receivable')
+    //   - amount: number (required, > 0)
+    //   - dueDate: string (required, ISO-8601, <= 40 chars)
+    //   - vendor: string (optional, <= 100 chars)
+    //   - status: string (optional, 'unpaid' | 'paid' | 'overdue')
+    //   - riskScore: number (optional, 0..1)
+    //   - predictedPayDate: string (optional, ISO-8601, <= 40 chars)
+    //   - embedding: list (optional, <= 2000 items)
+    //   - pineconeIndexed: bool (optional)
+    //
+    // Collection: alerts
+    // Document ID: alertId
+    // Fields:
+    //   - orgId: string (required, immutable, <= 100 chars)
+    //   - title: string (required, 1..150 chars)
+    //   - message: string (optional, <= 1000 chars)
+    //   - type: string (optional, 'anomaly' | 'warning' | 'info')
+    //   - isRead: bool (optional)
+    //   - timestamp: string (required, ISO-8601, <= 40 chars, immutable)
+    //
+    // Collection: tax_filings
+    // Document ID: filingId
+    // Fields:
+    //   - userId: string (required, immutable, <= 128 chars)
+    //   - orgId: string (required, immutable, <= 100 chars)
+    //   - type: string (required, 1..50 chars)
+    //   - assessmentYear: string (required, 1..20 chars)
+    //   - status: string (required, 1..50 chars)
+    //   - regime: string (optional, 'old' | 'new')
+    //   - totalIncome, taxableIncome, taxAmount, totalLiabilities: number (optional, >= 0)
+    //   - period: string (optional, <= 50 chars)
+    //   - timestamp: timestamp | string (required, immutable)
+    //   - createdAt: timestamp | string (optional, immutable if present)
+    //
+    // Collection: forecasts
+    // Document ID: forecastId
+    // Fields:
+    //   - orgId: string (required, immutable, <= 100 chars)
+    //   - name: string (required, 1..150 chars)
+    //   - scenario: string (optional, <= 100 chars)
+    //   - data: map (optional, <= 50 keys)
+    //   - createdAt: string | timestamp (optional, immutable if present)
+    //
+    // Collection: vendor_contracts
+    // Document ID: contractId
+    // Fields:
+    //   - orgId: string (required, immutable, <= 100 chars)
+    //   - vendorName: string (required, 1..150 chars)
+    //   - renewalDate: string | timestamp (optional)
+    //   - annualSpend: number (optional, >= 0)
+    //   - score: number (optional, 0..100)
+    //   - status: string (optional, 'Active' | 'Expiring' | 'Urgent' | 'Expired' | 'Pending')
+    //   - category: string (optional, <= 100 chars)
+    //
+    // Collection: investments
+    // Document ID: investmentId
+    // Fields:
+    //   - orgId: string (required, immutable, <= 100 chars)
+    //   - instrument: string (required, 1..150 chars)
+    //   - amount: number (required, >= 0)
+    //   - yield: number (optional, -100..1000)
+    //   - maturityDate: string | timestamp (optional)
+    //
+    // Collection: invitations
+    // Document ID: token
+    // Fields:
+    //   - email: string (required, immutable, valid email, <= 255 chars)
+    //   - orgId: string (required, immutable, <= 100 chars)
+    //   - orgName: string (optional, immutable, <= 120 chars)
+    //   - token: string (optional, immutable, == doc token, 8..256 chars)
+    //   - status: string (required, 'pending' on create; 'pending' -> 'active' on update)
+    //   - createdAt: string | timestamp (required, immutable)
+    //
+    // Collection: audit_logs
+    // Document ID: logId
+    // Fields: userId (required, == auth.uid), orgId (required), action (required), timestamp (required),
+    //         prompt, retrievedData, response, details (optional)
+    //
+    // Collection: threads
+    // Document ID: threadId (== userId)
+    // Fields: history (optional list, <= 200 items), updatedAt (optional)
+    //
+    // Collections: user_logins, app_usage, realtime_actions, chat_logs
+    // Append-only telemetry/chat logs with userId == auth.uid and strict size bounds
+    //
+    // ===============================================================
+
+    // ===============================================================
     // Helper Functions
     // ===============================================================
     function isAuthenticated() { return request.auth != null; }
@@ -14,14 +149,46 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/users/$(request.auth.uid));
     }
 
-    function isOrgMember(orgId) {
-      return isAuthenticated() && hasUserDoc() && getUserData().orgId == orgId;
+    function isTokenAdmin() {
+      return isAuthenticated() &&
+             'admin' in request.auth.token &&
+             request.auth.token.admin == true;
+    }
+
+    function userExists() {
+      return isAuthenticated() &&
+             exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function getUserRole() {
+      return userExists() ? getUserData().get('role', null) : null;
     }
 
     function isAdmin() {
-      return isAuthenticated() &&
-        ((('email' in request.auth.token) && request.auth.token.email.toLower() == "aryanarora26110@gmail.com") ||
-         (hasUserDoc() && getUserData().role == 'admin'));
+      return isTokenAdmin() ||
+             (userExists() && getUserData().get('role', null) == 'admin');
+    }
+
+    function isOrgMember(orgId) {
+      return userExists() &&
+             orgId is string &&
+             orgId.size() > 0 &&
+             orgId.size() <= 100 &&
+             getUserData().get('orgId', null) == orgId;
+    }
+
+    function isOrgEditorOrAdmin(orgId) {
+      return isTokenAdmin() ||
+             (isOrgMember(orgId) && getUserRole() in ['editor', 'admin']);
+    }
+
+    function isOrgAdmin(orgId) {
+      return isTokenAdmin() ||
+             (isOrgMember(orgId) && getUserRole() == 'admin');
     }
 
     function canAccessOrg(orgId) {
@@ -35,15 +202,25 @@ service cloud.firestore {
     }
 
     function isValidEmail(email) {
-      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+      return email is string &&
+             email.size() <= 255 &&
+             email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
     }
 
     function isValidUrl(url) {
-      return url is string && (url == "" || url.matches("^https?://.*")) && url.size() < 2000;
+      return url is string &&
+             url.size() <= 2000 &&
+             (url == "" || url.matches("^https://.*") || url.matches("^http://.*"));
     }
 
-    function isValidDate(dateStr) {
-      return dateStr is string && dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+             dateStr.size() <= 40 &&
+             dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    function isValidDateOrTimestamp(val) {
+      return val is timestamp || isValidDateString(val);
     }
 
     function optStr(data, field, maxLen) { return !(field in data) || (data[field] is string && data[field].size() <= maxLen); }
@@ -56,62 +233,190 @@ service cloud.firestore {
     // Domain Validators
     // ===============================================================
     function isValidUser(data, userId) {
-      return reqStr(data, 'uid', 100) && data.uid == userId &&
-             reqStr(data, 'email', 255) && isValidEmail(data.email) &&
-             reqStr(data, 'orgId', 100) &&
-             optStr(data, 'displayName', 100) &&
-             (!( 'role' in data ) || data.role in ['admin', 'viewer', 'editor']) &&
-             (!( 'backgroundUrl' in data ) || isValidUrl(data.backgroundUrl)) &&
-             optList(data, 'apiKeys', 20) &&
-             optBool(data, 'voiceRegistered') &&
-             (!( 'createdAt' in data ) || isValidDate(data.createdAt));
+      return hasRequiredFields(['uid', 'email', 'orgId', 'role']) &&
+             hasOnlyAllowedFields(['uid', 'email', 'displayName', 'role', 'orgId', 'backgroundUrl', 'voiceRegistered', 'createdAt']) &&
+             data.uid is string && data.uid == userId && data.uid.size() > 0 && data.uid.size() <= 128 &&
+             isValidEmail(data.email) &&
+             (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 100)) &&
+             data.role is string && data.role in ['admin', 'viewer', 'editor'] &&
+             data.orgId is string && data.orgId.size() > 0 && data.orgId.size() <= 100 &&
+             (!('backgroundUrl' in data) || isValidUrl(data.backgroundUrl)) &&
+             (!('voiceRegistered' in data) || data.voiceRegistered is bool) &&
+             (!('createdAt' in data) || isValidDateOrTimestamp(data.createdAt));
+    }
+
+    function isValidOrganization(data) {
+      return hasRequiredFields(['name']) &&
+             hasOnlyAllowedFields(['name', 'industry', 'currency', 'createdAt']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 120 &&
+             (!('industry' in data) || (data.industry is string && data.industry.size() <= 100)) &&
+             (!('currency' in data) || (data.currency is string && data.currency.size() <= 20)) &&
+             (!('createdAt' in data) || isValidDateOrTimestamp(data.createdAt));
     }
 
     function isValidTransaction(data) {
-      let allowed = ['orgId', 'type', 'amount', 'currency', 'category', 'vendor', 'status', 'timestamp', 'description', 'embedding', 'pineconeIndexed', 'isAnomaly', 'narrative', 'flagReason', 'flaggedAt'];
-      return hasFields(['orgId', 'type', 'amount', 'timestamp'], allowed) &&
-             reqStr(data, 'orgId', 100) &&
-             data.type in ['inflow', 'outflow'] &&
+      return hasRequiredFields(['orgId', 'type', 'amount', 'timestamp']) &&
+             hasOnlyAllowedFields(['orgId', 'type', 'amount', 'currency', 'category', 'vendor', 'status', 'timestamp', 'description', 'embedding', 'pineconeIndexed', 'isAnomaly', 'narrative', 'flagReason', 'flaggedAt']) &&
+             data.orgId is string && data.orgId.size() > 0 && data.orgId.size() <= 100 &&
+             data.type is string && data.type in ['inflow', 'outflow'] &&
              data.amount is number && data.amount > 0 &&
-             data.timestamp is string && isValidDate(data.timestamp) &&
-             optStr(data, 'currency', 10) && optStr(data, 'category', 100) && optStr(data, 'vendor', 100) &&
-             optStr(data, 'description', 1000) && optStr(data, 'narrative', 1000) && optStr(data, 'flagReason', 1000) &&
-             (!( 'status' in data ) || data.status in ['pending', 'completed', 'failed', 'flagged']) &&
-             optBool(data, 'pineconeIndexed') && optBool(data, 'isAnomaly') &&
-             optList(data, 'embedding', 2000) &&
-             (!( 'flaggedAt' in data ) || isValidDate(data.flaggedAt));
+             (!('currency' in data) || (data.currency is string && data.currency.size() <= 10)) &&
+             (!('category' in data) || (data.category is string && data.category.size() <= 100)) &&
+             (!('vendor' in data) || (data.vendor is string && data.vendor.size() <= 100)) &&
+             (!('status' in data) || (data.status is string && data.status in ['pending', 'completed', 'failed', 'flagged'])) &&
+             isValidDateString(data.timestamp) &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 1000)) &&
+             (!('pineconeIndexed' in data) || data.pineconeIndexed is bool) &&
+             (!('isAnomaly' in data) || data.isAnomaly is bool) &&
+             (!('narrative' in data) || (data.narrative is string && data.narrative.size() <= 2000)) &&
+             (!('embedding' in data) || (data.embedding is list && data.embedding.size() <= 2000)) &&
+             (!('flagReason' in data) || (data.flagReason is string && data.flagReason.size() <= 1000)) &&
+             (!('flaggedAt' in data) || isValidDateString(data.flaggedAt));
     }
 
     function isValidInvoice(data) {
-      let allowed = ['orgId', 'type', 'amount', 'dueDate', 'vendor', 'status', 'riskScore', 'predictedPayDate', 'embedding', 'pineconeIndexed'];
-      return hasFields(['orgId', 'type', 'amount', 'dueDate'], allowed) &&
-             reqStr(data, 'orgId', 100) &&
-             data.type in ['payable', 'receivable'] &&
+      return hasRequiredFields(['orgId', 'type', 'amount', 'dueDate']) &&
+             hasOnlyAllowedFields(['orgId', 'type', 'amount', 'dueDate', 'vendor', 'status', 'riskScore', 'predictedPayDate', 'embedding', 'pineconeIndexed']) &&
+             data.orgId is string && data.orgId.size() > 0 && data.orgId.size() <= 100 &&
+             data.type is string && data.type in ['payable', 'receivable'] &&
              data.amount is number && data.amount > 0 &&
-             data.dueDate is string && isValidDate(data.dueDate) &&
-             optStr(data, 'vendor', 100) &&
-             (!( 'status' in data ) || data.status in ['unpaid', 'paid', 'overdue']) &&
-             (!( 'predictedPayDate' in data ) || isValidDate(data.predictedPayDate)) &&
-             optNum(data, 'riskScore') && optBool(data, 'pineconeIndexed') && optList(data, 'embedding', 2000);
+             (!('vendor' in data) || (data.vendor is string && data.vendor.size() <= 100)) &&
+             (!('status' in data) || (data.status is string && data.status in ['unpaid', 'paid', 'overdue'])) &&
+             isValidDateString(data.dueDate) &&
+             (!('predictedPayDate' in data) || isValidDateString(data.predictedPayDate)) &&
+             (!('riskScore' in data) || (data.riskScore is number && data.riskScore >= 0 && data.riskScore <= 1)) &&
+             (!('pineconeIndexed' in data) || data.pineconeIndexed is bool) &&
+             (!('embedding' in data) || (data.embedding is list && data.embedding.size() <= 2000));
     }
 
     function isValidAlert(data) {
-      let allowed = ['orgId', 'title', 'message', 'type', 'isRead', 'timestamp'];
-      return hasFields(['orgId', 'title', 'timestamp'], allowed) &&
-             reqStr(data, 'orgId', 100) && reqStr(data, 'title', 100) &&
-             data.timestamp is string && isValidDate(data.timestamp) &&
-             optStr(data, 'message', 1000) &&
-             (!( 'type' in data ) || data.type in ['anomaly', 'warning', 'info']) &&
-             optBool(data, 'isRead');
+      return hasRequiredFields(['orgId', 'title', 'timestamp']) &&
+             hasOnlyAllowedFields(['orgId', 'title', 'message', 'type', 'isRead', 'timestamp']) &&
+             data.orgId is string && data.orgId.size() > 0 && data.orgId.size() <= 100 &&
+             data.title is string && data.title.size() > 0 && data.title.size() <= 150 &&
+             (!('message' in data) || (data.message is string && data.message.size() <= 1000)) &&
+             (!('type' in data) || (data.type is string && data.type in ['anomaly', 'warning', 'info'])) &&
+             (!('isRead' in data) || data.isRead is bool) &&
+             isValidDateString(data.timestamp);
     }
 
     function isValidTaxFiling(data) {
-      return reqStr(data, 'userId', 100) && reqStr(data, 'orgId', 100) &&
-             reqStr(data, 'type', 50) && reqStr(data, 'assessmentYear', 20) && reqStr(data, 'status', 50);
+      return hasRequiredFields(['userId', 'orgId', 'type', 'assessmentYear', 'status', 'timestamp']) &&
+             hasOnlyAllowedFields(['userId', 'orgId', 'type', 'assessmentYear', 'regime', 'totalIncome', 'taxableIncome', 'taxAmount', 'totalLiabilities', 'period', 'status', 'timestamp', 'createdAt']) &&
+             data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+             data.orgId is string && data.orgId.size() > 0 && data.orgId.size() <= 100 &&
+             data.type is string && data.type.size() > 0 && data.type.size() <= 50 &&
+             data.assessmentYear is string && data.assessmentYear.size() > 0 && data.assessmentYear.size() <= 20 &&
+             data.status is string && data.status.size() > 0 && data.status.size() <= 50 &&
+             (!('regime' in data) || (data.regime is string && data.regime in ['old', 'new'])) &&
+             (!('totalIncome' in data) || (data.totalIncome is number && data.totalIncome >= 0)) &&
+             (!('taxableIncome' in data) || (data.taxableIncome is number && data.taxableIncome >= 0)) &&
+             (!('taxAmount' in data) || (data.taxAmount is number && data.taxAmount >= 0)) &&
+             (!('totalLiabilities' in data) || (data.totalLiabilities is number && data.totalLiabilities >= 0)) &&
+             (!('period' in data) || (data.period is string && data.period.size() <= 50)) &&
+             isValidDateOrTimestamp(data.timestamp) &&
+             (!('createdAt' in data) || isValidDateOrTimestamp(data.createdAt));
     }
 
-    function isOwnLog() {
-      return isAuthenticated() && request.resource.data.userId == request.auth.uid;
+    function isValidForecast(data) {
+      return hasRequiredFields(['orgId', 'name']) &&
+             hasOnlyAllowedFields(['orgId', 'name', 'scenario', 'data', 'createdAt']) &&
+             data.orgId is string && data.orgId.size() > 0 && data.orgId.size() <= 100 &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 150 &&
+             (!('scenario' in data) || (data.scenario is string && data.scenario.size() <= 100)) &&
+             (!('data' in data) || (data.data is map && data.data.size() <= 50)) &&
+             (!('createdAt' in data) || isValidDateOrTimestamp(data.createdAt));
+    }
+
+    function isValidVendorContract(data) {
+      return hasRequiredFields(['orgId', 'vendorName']) &&
+             hasOnlyAllowedFields(['orgId', 'vendorName', 'renewalDate', 'annualSpend', 'score', 'status', 'category']) &&
+             data.orgId is string && data.orgId.size() > 0 && data.orgId.size() <= 100 &&
+             data.vendorName is string && data.vendorName.size() > 0 && data.vendorName.size() <= 150 &&
+             (!('renewalDate' in data) || isValidDateOrTimestamp(data.renewalDate)) &&
+             (!('annualSpend' in data) || (data.annualSpend is number && data.annualSpend >= 0)) &&
+             (!('score' in data) || (data.score is number && data.score >= 0 && data.score <= 100)) &&
+             (!('status' in data) || (data.status is string && data.status in ['Active', 'Expiring', 'Urgent', 'Expired', 'Pending'])) &&
+             (!('category' in data) || (data.category is string && data.category.size() <= 100));
+    }
+
+    function isValidInvestment(data) {
+      return hasRequiredFields(['orgId', 'instrument', 'amount']) &&
+             hasOnlyAllowedFields(['orgId', 'instrument', 'amount', 'yield', 'maturityDate']) &&
+             data.orgId is string && data.orgId.size() > 0 && data.orgId.size() <= 100 &&
+             data.instrument is string && data.instrument.size() > 0 && data.instrument.size() <= 150 &&
+             data.amount is number && data.amount >= 0 &&
+             (!('yield' in data) || (data.yield is number && data.yield >= -100 && data.yield <= 1000)) &&
+             (!('maturityDate' in data) || isValidDateOrTimestamp(data.maturityDate));
+    }
+
+    function isValidInvitation(data, token) {
+      return hasRequiredFields(['email', 'orgId', 'status', 'createdAt']) &&
+             hasOnlyAllowedFields(['email', 'orgId', 'orgName', 'token', 'status', 'createdAt']) &&
+             isValidEmail(data.email) &&
+             data.orgId is string && data.orgId.size() > 0 && data.orgId.size() <= 100 &&
+             (!('orgName' in data) || (data.orgName is string && data.orgName.size() > 0 && data.orgName.size() <= 120)) &&
+             (!('token' in data) || (data.token is string && data.token == token && data.token.size() >= 8 && data.token.size() <= 256)) &&
+             data.status is string && data.status in ['pending', 'active'] &&
+             isValidDateOrTimestamp(data.createdAt);
+    }
+
+    function isValidAuditLog(data) {
+      return hasRequiredFields(['userId', 'orgId', 'action', 'timestamp']) &&
+             hasOnlyAllowedFields(['userId', 'orgId', 'action', 'prompt', 'retrievedData', 'response', 'details', 'timestamp']) &&
+             data.userId is string && data.userId == request.auth.uid && data.userId.size() > 0 && data.userId.size() <= 128 &&
+             data.orgId is string && data.orgId.size() > 0 && data.orgId.size() <= 100 &&
+             data.action is string && data.action.size() > 0 && data.action.size() <= 150 &&
+             (!('prompt' in data) || (data.prompt is string && data.prompt.size() <= 10000)) &&
+             (!('retrievedData' in data) || (data.retrievedData is string && data.retrievedData.size() <= 50000)) &&
+             (!('response' in data) || (data.response is string && data.response.size() <= 20000)) &&
+             (!('details' in data) || (data.details is map && data.details.size() <= 20)) &&
+             isValidDateOrTimestamp(data.timestamp);
+    }
+
+    function isValidThread(data) {
+      return hasOnlyAllowedFields(['history', 'updatedAt']) &&
+             (!('history' in data) || (data.history is list && data.history.size() <= 200)) &&
+             (!('updatedAt' in data) || isValidDateOrTimestamp(data.updatedAt));
+    }
+
+    function isValidUserLogin(data) {
+      return hasRequiredFields(['timestamp', 'event']) &&
+             hasOnlyAllowedFields(['userId', 'email', 'timestamp', 'event']) &&
+             (!('userId' in data) || (data.userId is string && data.userId == request.auth.uid && data.userId.size() > 0 && data.userId.size() <= 128)) &&
+             (!('email' in data) || data.email == null || isValidEmail(data.email)) &&
+             data.event is string && data.event in ['login', 'logout'] &&
+             isValidDateOrTimestamp(data.timestamp);
+    }
+
+    function isValidAppUsage(data) {
+      return hasRequiredFields(['appId', 'durationMs', 'timestamp']) &&
+             hasOnlyAllowedFields(['userId', 'appId', 'durationMs', 'timestamp']) &&
+             (!('userId' in data) || (data.userId is string && data.userId == request.auth.uid && data.userId.size() > 0 && data.userId.size() <= 128)) &&
+             data.appId is string && data.appId.size() > 0 && data.appId.size() <= 100 &&
+             data.durationMs is number && data.durationMs >= 0 && data.durationMs <= 864000000 &&
+             isValidDateOrTimestamp(data.timestamp);
+    }
+
+    function isValidRealtimeAction(data) {
+      return hasRequiredFields(['actionType', 'timestamp']) &&
+             hasOnlyAllowedFields(['userId', 'actionType', 'details', 'timestamp']) &&
+             (!('userId' in data) || (data.userId is string && data.userId == request.auth.uid && data.userId.size() > 0 && data.userId.size() <= 128)) &&
+             data.actionType is string && data.actionType.size() > 0 && data.actionType.size() <= 100 &&
+             (!('details' in data) || (data.details is map && data.details.size() <= 20)) &&
+             isValidDateOrTimestamp(data.timestamp);
+    }
+
+    function isValidChatLog(data) {
+      return hasRequiredFields(['query', 'response', 'timestamp']) &&
+             hasOnlyAllowedFields(['threadId', 'userId', 'orgId', 'query', 'response', 'agentType', 'timestamp']) &&
+             (!('userId' in data) || (data.userId is string && data.userId == request.auth.uid && data.userId.size() > 0 && data.userId.size() <= 128)) &&
+             (!('threadId' in data) || (data.threadId is string && data.threadId.size() > 0 && data.threadId.size() <= 128)) &&
+             (!('orgId' in data) || (data.orgId is string && data.orgId.size() > 0 && data.orgId.size() <= 100)) &&
+             data.query is string && data.query.size() > 0 && data.query.size() <= 10000 &&
+             data.response is string && data.response.size() <= 50000 &&
+             (!('agentType' in data) || (data.agentType is string && data.agentType.size() <= 50)) &&
+             isValidDateOrTimestamp(data.timestamp);
     }
 
     // ===============================================================
@@ -119,85 +424,217 @@ service cloud.firestore {
     // ===============================================================
 
     match /audit_logs/{logId} {
-      allow create: if isAuthenticated();
-      allow read: if isAdmin();
+      allow create: if isAuthenticated() &&
+                       isValidAuditLog(request.resource.data) &&
+                       isOrgMember(request.resource.data.orgId);
+      allow read: if isAuthenticated() &&
+                     (resource.data.userId == request.auth.uid ||
+                      isOrgAdmin(resource.data.orgId));
+      allow update, delete: if false; // Audit logs are immutable
     }
 
     match /users/{userId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow create: if isOwner(userId) && isValidUser(request.resource.data, userId);
-      allow update: if isAuthenticated() && isValidUser(request.resource.data, userId) && (
-        isAdmin() || (
-          isOwner(userId) && 
-          request.resource.data.role == resource.data.role && 
-          request.resource.data.orgId == resource.data.orgId &&
-          request.resource.data.uid == resource.data.uid &&
-          (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt)
-        )
-      );
+      // PII Protection: Only owner or org/token admin can read full profile
+      allow read: if isOwner(userId) || isOrgAdmin(resource.data.orgId);
+
+      // Never allow self-assignment of role 'admin' on create
+      allow create: if isAuthenticated() &&
+                       isOwner(userId) &&
+                       isValidUser(request.resource.data, userId) &&
+                       request.resource.data.role in ['viewer', 'editor'];
+
+      // Non-admins cannot change role or orgId; uid and createdAt are immutable
+      allow update: if isAuthenticated() &&
+                       isValidUser(request.resource.data, userId) &&
+                       request.resource.data.uid == resource.data.uid &&
+                       (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt) &&
+                       (
+                         (isOwner(userId) &&
+                          request.resource.data.role == resource.data.role &&
+                          request.resource.data.orgId == resource.data.orgId) ||
+                         isTokenAdmin() ||
+                         (isOrgAdmin(resource.data.orgId) &&
+                          request.resource.data.orgId == resource.data.orgId)
+                       );
+
+      allow delete: if isTokenAdmin() || isOrgAdmin(resource.data.orgId);
     }
 
     match /organizations/{orgId} {
-      allow read: if canAccessOrg(orgId);
-      allow write: if isAdmin();
+      allow read: if isAuthenticated() && (isOrgMember(orgId) || isTokenAdmin());
+      allow create: if isAuthenticated() && isValidOrganization(request.resource.data) && isOrgAdmin(orgId);
+      allow update: if isAuthenticated() &&
+                       isValidOrganization(request.resource.data) &&
+                       isOrgAdmin(orgId) &&
+                       (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
+      allow delete: if isAuthenticated() && isOrgAdmin(orgId);
     }
 
-    match /transactions/{docId} {
-      allow read: if canAccessOrg(resource.data.orgId);
-      allow create: if canAccessOrg(request.resource.data.orgId) && isValidTransaction(request.resource.data);
-      allow update: if canAccessOrg(resource.data.orgId) && isValidTransaction(request.resource.data) &&
+    // Transactions
+    match /transactions/{transactionId} {
+      allow read: if isAuthenticated() && (isOrgMember(resource.data.orgId) || isTokenAdmin());
+      allow create: if isAuthenticated() &&
+                       isValidTransaction(request.resource.data) &&
+                       isOrgEditorOrAdmin(request.resource.data.orgId);
+      allow update: if isAuthenticated() &&
+                       isValidTransaction(request.resource.data) &&
+                       isOrgEditorOrAdmin(resource.data.orgId) &&
                        request.resource.data.orgId == resource.data.orgId &&
                        request.resource.data.timestamp == resource.data.timestamp;
-      allow delete: if isAdmin();
+      allow delete: if isAuthenticated() && isOrgAdmin(resource.data.orgId);
     }
 
-    match /invoices/{docId} {
-      allow read: if canAccessOrg(resource.data.orgId);
-      allow create: if canAccessOrg(request.resource.data.orgId) && isValidInvoice(request.resource.data);
-      allow update: if canAccessOrg(resource.data.orgId) && isValidInvoice(request.resource.data) &&
+    // Invoices
+    match /invoices/{invoiceId} {
+      allow read: if isAuthenticated() && (isOrgMember(resource.data.orgId) || isTokenAdmin());
+      allow create: if isAuthenticated() &&
+                       isValidInvoice(request.resource.data) &&
+                       isOrgEditorOrAdmin(request.resource.data.orgId);
+      allow update: if isAuthenticated() &&
+                       isValidInvoice(request.resource.data) &&
+                       isOrgEditorOrAdmin(resource.data.orgId) &&
                        request.resource.data.orgId == resource.data.orgId;
-      allow delete: if isAdmin();
+      allow delete: if isAuthenticated() && isOrgAdmin(resource.data.orgId);
     }
 
-    match /alerts/{docId} {
-      allow read: if canAccessOrg(resource.data.orgId);
-      allow create: if canAccessOrg(request.resource.data.orgId) && isValidAlert(request.resource.data);
-      allow update: if canAccessOrg(resource.data.orgId) && isValidAlert(request.resource.data) &&
+    // Alerts
+    match /alerts/{alertId} {
+      allow read: if isAuthenticated() && (isOrgMember(resource.data.orgId) || isTokenAdmin());
+      allow create: if isAuthenticated() &&
+                       isValidAlert(request.resource.data) &&
+                       isOrgEditorOrAdmin(request.resource.data.orgId);
+      allow update: if isAuthenticated() &&
+                       isValidAlert(request.resource.data) &&
+                       isOrgEditorOrAdmin(resource.data.orgId) &&
                        request.resource.data.orgId == resource.data.orgId &&
                        request.resource.data.timestamp == resource.data.timestamp;
+      allow delete: if isAuthenticated() && isOrgAdmin(resource.data.orgId);
     }
 
-    match /tax_filings/{docId} {
-      allow read: if canAccessOrg(resource.data.orgId);
-      allow create: if canAccessOrg(request.resource.data.orgId) && isValidTaxFiling(request.resource.data);
+    // Tax Filings
+    match /tax_filings/{filingId} {
+      allow read: if isAuthenticated() && (isOrgMember(resource.data.orgId) || isTokenAdmin());
+      allow create: if isAuthenticated() &&
+                       isValidTaxFiling(request.resource.data) &&
+                       (request.resource.data.userId == request.auth.uid || isTokenAdmin()) &&
+                       isOrgEditorOrAdmin(request.resource.data.orgId);
+      allow update: if isAuthenticated() &&
+                       isValidTaxFiling(request.resource.data) &&
+                       isOrgEditorOrAdmin(resource.data.orgId) &&
+                       request.resource.data.userId == resource.data.userId &&
+                       request.resource.data.orgId == resource.data.orgId &&
+                       request.resource.data.timestamp == resource.data.timestamp &&
+                       (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
+      allow delete: if isAuthenticated() && isOrgAdmin(resource.data.orgId);
     }
 
-    match /{collectionName}/{docId} {
-      allow read: if collectionName in ['forecasts', 'vendor_contracts', 'investments'] && canAccessOrg(resource.data.orgId);
-      allow create: if collectionName in ['forecasts', 'vendor_contracts', 'investments'] && canAccessOrg(request.resource.data.orgId);
-      allow update: if collectionName in ['forecasts', 'vendor_contracts', 'investments'] && canAccessOrg(resource.data.orgId) &&
+    // Forecasts
+    match /forecasts/{forecastId} {
+      allow read: if isAuthenticated() && (isOrgMember(resource.data.orgId) || isTokenAdmin());
+      allow create: if isAuthenticated() &&
+                       isValidForecast(request.resource.data) &&
+                       isOrgEditorOrAdmin(request.resource.data.orgId);
+      allow update: if isAuthenticated() &&
+                       isValidForecast(request.resource.data) &&
+                       isOrgEditorOrAdmin(resource.data.orgId) &&
+                       request.resource.data.orgId == resource.data.orgId &&
+                       (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
+      allow delete: if isAuthenticated() && isOrgAdmin(resource.data.orgId);
+    }
+
+    // Vendor Contracts
+    match /vendor_contracts/{contractId} {
+      allow read: if isAuthenticated() && (isOrgMember(resource.data.orgId) || isTokenAdmin());
+      allow create: if isAuthenticated() &&
+                       isValidVendorContract(request.resource.data) &&
+                       isOrgEditorOrAdmin(request.resource.data.orgId);
+      allow update: if isAuthenticated() &&
+                       isValidVendorContract(request.resource.data) &&
+                       isOrgEditorOrAdmin(resource.data.orgId) &&
                        request.resource.data.orgId == resource.data.orgId;
-      allow delete: if collectionName in ['forecasts', 'vendor_contracts', 'investments'] && isAdmin();
+      allow delete: if isAuthenticated() && isOrgAdmin(resource.data.orgId);
+    }
+
+    // Investments
+    match /investments/{investmentId} {
+      allow read: if isAuthenticated() && (isOrgMember(resource.data.orgId) || isTokenAdmin());
+      allow create: if isAuthenticated() &&
+                       isValidInvestment(request.resource.data) &&
+                       isOrgEditorOrAdmin(request.resource.data.orgId);
+      allow update: if isAuthenticated() &&
+                       isValidInvestment(request.resource.data) &&
+                       isOrgEditorOrAdmin(resource.data.orgId) &&
+                       request.resource.data.orgId == resource.data.orgId;
+      allow delete: if isAuthenticated() && isOrgAdmin(resource.data.orgId);
     }
 
     match /invitations/{token} {
-      allow create: if isAuthenticated();
-      allow read: if isAuthenticated() && (isAdmin() || ('email' in request.auth.token && request.auth.token.email.toLower() == resource.data.email.toLower()));
-      allow update: if isAuthenticated() && (isAdmin() || ('email' in request.auth.token && request.auth.token.email.toLower() == resource.data.email.toLower())) &&
+      allow create: if isAuthenticated() &&
+                       isValidInvitation(request.resource.data, token) &&
+                       request.resource.data.status == 'pending' &&
+                       (isTokenAdmin() ||
+                        isOrgAdmin(request.resource.data.orgId) ||
+                        (isOrgMember(request.resource.data.orgId) && getUserRole() == 'editor'));
+      allow read: if isAuthenticated() &&
+                     (('email' in request.auth.token && request.auth.token.email.toLower() == resource.data.email.toLower()) ||
+                      isOrgEditorOrAdmin(resource.data.orgId));
+      allow update: if isAuthenticated() &&
+                       isValidInvitation(request.resource.data, token) &&
                        request.resource.data.email == resource.data.email &&
-                       request.resource.data.token == resource.data.token;
+                       request.resource.data.orgId == resource.data.orgId &&
+                       request.resource.data.createdAt == resource.data.createdAt &&
+                       (!('token' in resource.data) || request.resource.data.token == resource.data.token) &&
+                       (!('orgName' in resource.data) || request.resource.data.orgName == resource.data.orgName) &&
+                       (
+                         (('email' in request.auth.token &&
+                           request.auth.token.email_verified == true &&
+                           request.auth.token.email.toLower() == resource.data.email.toLower()) &&
+                          resource.data.status == 'pending' &&
+                          request.resource.data.status == 'active') ||
+                         isOrgAdmin(resource.data.orgId)
+                       );
+      allow delete: if isAuthenticated() && isOrgAdmin(resource.data.orgId);
     }
 
     match /threads/{threadId} {
-      allow read, write: if isAuthenticated() && (threadId == request.auth.uid || isAdmin());
+      allow read: if isAuthenticated() && (threadId == request.auth.uid || isTokenAdmin());
+      allow create, update: if isAuthenticated() &&
+                               (threadId == request.auth.uid || isTokenAdmin()) &&
+                               isValidThread(request.resource.data);
+      allow delete: if isAuthenticated() && (threadId == request.auth.uid || isTokenAdmin());
     }
 
-    match /user_logins/{logId} { allow create: if isOwnLog(); allow read: if isAdmin(); }
-    match /app_usage/{usageId} { allow create: if isOwnLog(); allow read: if isAdmin(); }
-    match /realtime_actions/{actionId} { allow create: if isOwnLog(); allow read: if isAdmin(); }
-    match /chat_logs/{logId} { 
-      allow create: if isOwnLog(); 
-      allow read: if isAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid); 
+    // Analytics & Logging (append-only, strict userId & size validation)
+    match /user_logins/{logId} {
+      allow create: if isAuthenticated() && isValidUserLogin(request.resource.data);
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /app_usage/{usageId} {
+      allow create: if isAuthenticated() && isValidAppUsage(request.resource.data);
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /realtime_actions/{actionId} {
+      allow create: if isAuthenticated() && isValidRealtimeAction(request.resource.data);
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /chat_logs/{logId} {
+      allow create: if isAuthenticated() && isValidChatLog(request.resource.data);
+      allow read: if isAuthenticated() &&
+                     (resource.data.get('userId', null) == request.auth.uid ||
+                      isTokenAdmin() ||
+                      ('orgId' in resource.data && isOrgAdmin(resource.data.orgId)));
+      allow update, delete: if false;
+    }
+
+    // Default deny for all other paths
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

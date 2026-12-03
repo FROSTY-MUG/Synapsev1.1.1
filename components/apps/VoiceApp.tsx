@@ -258,8 +258,8 @@ export default function VoiceApp() {
         {/* Text Display */}
         <div className="text-center w-full max-w-2xl px-6 relative z-10 h-32 flex flex-col justify-end pb-8">
           {state === 'idle' && !transcript && !response && (
-            <p className="text-[15px] text-white/50 animate-fade-in font-light tracking-tight">
-              Tap the orb or say “Hey Synapse”
+            <p className="text-lg text-gray-400 animate-fade-in font-light tracking-wide">
+              Tap the orb or say &ldquo;Hey Synapse&rdquo;
             </p>
           )}
 
@@ -306,13 +306,6 @@ export default function VoiceApp() {
         </div>
 
       </div>
-
-      <style dangerouslySetInnerHTML={{
-        __html: `
-        @media (prefers-reduced-motion: reduce) {
-          .animate-pulse, .animate-ping, .animate-spin-slow, .animate-bounce-slow { animation: none !important; }
-        }
-      `}} />
     </div>
   );
 }

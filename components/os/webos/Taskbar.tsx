@@ -40,6 +40,7 @@ export default function Taskbar({
     'calendar',
     'notes',
     'music',
+    'skills',
     'aibrain',
     'settings'
   ];
@@ -47,9 +48,9 @@ export default function Taskbar({
   const dockApps = Array.from(new Set([...pinnedApps, ...openApps]));
 
   return (
-    <div className="fixed bottom-1.5 sm:bottom-3 left-0 right-0 h-20 flex items-end justify-center px-2 z-[160] pointer-events-none max-w-full">
-      <motion.div
-        className="macos-glass px-2 py-1.5 rounded-[22px] flex items-center gap-2 sm:gap-2.5 shadow-[0_18px_50px_rgba(0,0,0,0.55)] pointer-events-auto border-white/10 relative max-w-[98vw] overflow-x-auto no-scrollbar"
+    <div className="fixed bottom-1.5 sm:bottom-3 left-0 right-0 h-16 sm:h-20 flex items-end justify-center px-2 sm:px-4 z-[160] pointer-events-none max-w-full pb-safe">
+      <motion.div 
+        className="macos-glass px-2 sm:px-3.5 py-1.5 sm:py-2.5 rounded-2xl sm:rounded-3xl flex items-center gap-1.5 sm:gap-3 shadow-[0_24px_60px_rgba(0,0,0,0.8)] pointer-events-auto border border-white/20 relative max-w-[96vw] overflow-x-auto no-scrollbar snap-x"
         initial={{ y: 60, opacity: 0, scale: 0.9 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
         transition={{ type: 'spring', damping: 20, stiffness: 220 }}

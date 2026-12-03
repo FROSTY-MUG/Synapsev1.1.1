@@ -26,37 +26,37 @@ import {
   Mail as MailIcon,
   Bot,
   Info,
-  Layers
+  Layers,
+  Puzzle
 } from 'lucide-react';
 
-import dynamic from 'next/dynamic';
-
-const Dashboard = dynamic(() => import('@/components/apps/Dashboard'));
-const SpendSense = dynamic(() => import('@/components/apps/SpendSense'));
-const PredictiveAR = dynamic(() => import('@/components/apps/PredictiveAR'));
-const AIBrain = dynamic(() => import('@/components/apps/AIBrain'));
-const BudgetBrain = dynamic(() => import('@/components/apps/BudgetBrain'));
-const Treasury = dynamic(() => import('@/components/apps/Treasury'));
-const TaxPilot = dynamic(() => import('@/components/apps/TaxPilot'));
-const VendorIQ = dynamic(() => import('@/components/apps/VendorIQ'));
-const InvestIQ = dynamic(() => import('@/components/apps/InvestIQ'));
-const DataMarket = dynamic(() => import('@/components/apps/DataMarket'));
-const KnowledgeBase = dynamic(() => import('@/components/apps/KnowledgeBase'));
-const SettingsApp = dynamic(() => import('@/components/apps/SettingsApp'));
-const AIFPNAStudio = dynamic(() => import('@/components/apps/AIFPNAStudio'));
-const FileExplorer = dynamic(() => import('@/components/apps/FileExplorer'));
-const Terminal = dynamic(() => import('@/components/apps/Terminal'));
-const Calculator = dynamic(() => import('@/components/apps/Calculator'));
-const Calendar = dynamic(() => import('@/components/apps/Calendar'));
-const TaskManager = dynamic(() => import('@/components/apps/TaskManager'));
-const GoogleApp = dynamic(() => import('@/components/apps/GoogleApp'));
-const NotesApp = dynamic(() => import('@/components/apps/NotesApp'));
-const SynapseMusic = dynamic(() => import('@/components/apps/SynapseMusic'));
-const MailApp = dynamic(() => import('@/components/apps/Mail'));
-const AssistantApp = dynamic(() => import('@/components/apps/Assistant'));
-const VoiceApp = dynamic(() => import('@/components/apps/VoiceApp'));
-const AboutApp = dynamic(() => import('@/components/apps/AboutApp'));
-const ServicesApp = dynamic(() => import('@/components/apps/ServicesApp'));
+import Dashboard from '@/components/apps/Dashboard';
+import SpendSense from '@/components/apps/SpendSense';
+import PredictiveAR from '@/components/apps/PredictiveAR';
+import AIBrain from '@/components/apps/AIBrain';
+import BudgetBrain from '@/components/apps/BudgetBrain';
+import Treasury from '@/components/apps/Treasury';
+import TaxPilot from '@/components/apps/TaxPilot';
+import VendorIQ from '@/components/apps/VendorIQ';
+import InvestIQ from '@/components/apps/InvestIQ';
+import DataMarket from '@/components/apps/DataMarket';
+import KnowledgeBase from '@/components/apps/KnowledgeBase';
+import SettingsApp from '@/components/apps/SettingsApp';
+import AIFPNAStudio from '@/components/apps/AIFPNAStudio';
+import FileExplorer from '@/components/apps/FileExplorer';
+import Terminal from '@/components/apps/Terminal';
+import Calculator from '@/components/apps/Calculator';
+import Calendar from '@/components/apps/Calendar';
+import TaskManager from '@/components/apps/TaskManager';
+import GoogleApp from '@/components/apps/GoogleApp';
+import NotesApp from '@/components/apps/NotesApp';
+import SynapseMusic from '@/components/apps/SynapseMusic';
+import MailApp from '@/components/apps/Mail';
+import AssistantApp from '@/components/apps/Assistant';
+import VoiceApp from '@/components/apps/VoiceApp';
+import AboutApp from '@/components/apps/AboutApp';
+import ServicesApp from '@/components/apps/ServicesApp';
+import SkillsApp from '@/components/apps/SkillsApp';
 
 export type AppId = 
   | 'dashboard' 
@@ -84,7 +84,8 @@ export type AppId =
   | 'mail'
   | 'assistant'
   | 'about'
-  | 'services';
+  | 'services'
+  | 'skills';
 
 export interface AppDefinition {
   id: AppId;
@@ -101,6 +102,7 @@ export interface AppDefinition {
  */
 export const AppRegistry: AppDefinition[] = [
   { id: 'aibrain', name: 'Velyra', icon: Sparkles, color: 'bg-gradient-to-br from-violet-400 to-indigo-500', component: AIBrain },
+  { id: 'skills', name: 'Skills', icon: Puzzle, color: 'bg-gradient-to-br from-cyan-400 to-teal-600', component: SkillsApp },
   { id: 'mail', name: 'Mail', icon: MailIcon, color: 'bg-gradient-to-br from-red-400 to-red-600', component: MailApp },
   { id: 'calendar', name: 'Calendar', icon: LayoutDashboard, color: 'bg-gradient-to-br from-rose-400 to-rose-600', component: Calendar },
   { id: 'dashboard', name: 'Dashboard', icon: LayoutDashboard, color: 'bg-gradient-to-br from-blue-500 to-blue-700', component: Dashboard },
