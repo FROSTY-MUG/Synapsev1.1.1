@@ -20,7 +20,8 @@ import {
   Search,
   Music,
   Sparkles,
-  Database
+  Database,
+  Puzzle
 } from 'lucide-react';
 
 import Dashboard from '@/components/apps/Dashboard';
@@ -42,6 +43,7 @@ import Calendar from '@/components/apps/Calendar';
 import TaskManager from '@/components/apps/TaskManager';
 import GoogleApp from '@/components/apps/GoogleApp';
 import NotesApp from '@/components/apps/NotesApp';
+import SkillsApp from '@/components/apps/SkillsApp';
 
 export type AppId = 
   | 'dashboard' 
@@ -62,7 +64,8 @@ export type AppId =
   | 'calendar'
   | 'taskmanager'
   | 'google'
-  | 'notes';
+  | 'notes'
+  | 'skills';
 
 export interface AppDefinition {
   id: AppId;
@@ -91,5 +94,6 @@ export const AppRegistry: AppDefinition[] = [
   { id: 'google', name: 'Google', icon: Search, color: 'bg-white', component: GoogleApp },
   { id: 'notes', name: 'Notes', icon: FileText, color: 'bg-amber-600', component: NotesApp },
   { id: 'aibrain', name: 'Velyra', icon: Sparkles, color: 'bg-indigo-400', component: AIBrain },
+  { id: 'skills', name: 'Skills', icon: Puzzle, color: 'bg-gradient-to-br from-cyan-400 to-teal-600', component: SkillsApp },
   { id: 'settings', name: 'Settings', icon: Settings, color: 'bg-zinc-500', component: SettingsApp },
 ];

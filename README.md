@@ -1,77 +1,48 @@
-# Synapse OS — Voice-First AI Financial Operating System
+# Synapse OS
 
-[![CodeQL & Security](https://github.com/FROSTY-MUG/Synapsev1.1.1/actions/workflows/codeql.yml/badge.svg)](https://github.com/FROSTY-MUG/Synapsev1.1.1/actions/workflows/codeql.yml)
-[![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=next.js)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue?logo=typescript)](https://www.typescriptlang.org/)
-[![Tests](https://img.shields.io/badge/Tests-13%20Passing-emerald)](tests/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
-[![FinCortex Winner](https://img.shields.io/badge/FinCortex-1st%20Place%20%40%20IIT%20Roorkee-gold)](https://github.com/FROSTY-MUG/Synapsev1.1.1)
+[![CI](https://github.com/Skeletor-Pirate/Synapsev1.1.1/actions/workflows/ci.yml/badge.svg)](https://github.com/Skeletor-Pirate/Synapsev1.1.1/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-cyan.svg)](LICENSE.txt)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15-black.svg)](https://nextjs.org/)
 
-**Synapse OS** is a voice-first, AI-powered Financial Operating System ("AI CFO") built on Next.js 15, React 19, TypeScript, PostgreSQL (`pgvector`), and the Google Gemini Live API. Winner of **FinCortex 1st Place at IIT Roorkee (Zaggle × COMET'26)**.
+**Synapse OS** is an open-source, web-native AI Operating System built with Next.js 15, React 19, Tailwind CSS v4, Cloud Firestore, and PostgreSQL (`pgvector`). It combines a responsive desktop/mobile window manager with executive finance tools, hybrid RAG knowledge retrieval, and a modular **Skills Studio**.
 
----
+## Key Capabilities
 
-## Key Features
+- **Web-Native & Mobile-Optimized Shell**: Draggable desktop windows (`Cmd/Ctrl + Space` launcher), edge-to-edge mobile sheets, PWA manifest & service worker, and keyboard-accessible focus states.
+- **Synapse Skills Studio**: Enable, author, execute, and export (`SKILL.md`) modular agent skills (`/audit`, `/forecast`, `/tax-check`, `/vendor-brief`, `/research`, `/triage`).
+- **Executive & Productivity Apps**: Dashboard, SpendSense, PredictiveAR, TaxPilot, VendorIQ, InvestIQ, FP&A Studio, Mail, Calendar, Notes, Terminal, File Explorer, Knowledge Base, and Velyra AI.
+- **Production Security**: `zod`-validated server actions, safe recursive-descent math parsing (no `eval`), parameterized SQL with column allowlists, CSRF-protected OAuth, HTTP security headers, and org-scoped Firestore RBAC rules.
 
-- **Live Voice Pipeline (Gemini Live API)**:
-  - Real-time speech-to-text streaming via `gemini-3.5-transcribe-live` and bidirectional voice conversation via `gemini-3.8-live`.
-  - Ephemeral HS256 token authentication (`POST /api/voice/token`) — `GEMINI_API_KEY` is never exposed to the browser.
-  - Voice Activity Detection (VAD) with barge-in interruption, automatic language detection, finance vocabulary biasing, and anti-replay liveness verification.
-- **Real-Time Financial Data**:
-  - Multi-provider market data chain: **Yahoo Finance** (primary, free) → **Alpha Vantage** → **Finnhub** → **60s LRU Cache** with `data as of <time>` fallback.
-  - **Net Worth Consolidation**: Live valuation of tracked holdings + PostgreSQL cash accounts.
-  - **QBurns (Cash Burn & Runway)**: Real-time burn rate and runway forecasting from PostgreSQL transactions.
-  - **InvestIQ Scoring**: Live portfolio diversification, momentum, and liquidity scoring.
-- **Enterprise Security & RBAC**:
-  - Dynamic Role-Based Access Control (`admin`, `cfo`, `analyst`, `viewer`) and immutable audit logging.
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-| :--- | :--- |
-| **Framework** | Next.js 15 (App Router), React 19, TypeScript (Strict) |
-| **AI & Voice** | Google Gemini Live API (`gemini-3.5-transcribe-live`, `gemini-3.8-live`) |
-| **Market Data** | Yahoo Finance, Alpha Vantage, Finnhub, 60s In-Memory LRU Cache |
-| **Database** | PostgreSQL + `pgvector`, Firebase Firestore |
-| **Testing** | Vitest, WebSocket (`ws`) integration & E2E suites |
-
----
-
-## Quickstart
+## Quick Start
 
 ```bash
-# 1. Install dependencies
-npm install
-
-# 2. Configure environment
+git clone https://github.com/Skeletor-Pirate/Synapsev1.1.1.git
+cd Synapsev1.1.1
+npm ci
 cp .env.example .env.local
-# Add your GEMINI_API_KEY, VOICE_TOKEN_SECRET, and optional POSTGRES_URL
-
-# 3. Run development server
 npm run dev
+```
 
-# 4. Run tests & production build
-npm test
+Open `http://localhost:3000`. See [`.env.example`](.env.example) for required and optional API keys.
+
+## Verification
+
+```bash
+npx tsc --noEmit
+npm run lint
 npm run build
 ```
 
----
+## Documentation
 
-## Architecture & Documentation
+- [Architecture Overview](docs/ARCHITECTURE.md)
+- [Skills System](docs/SKILLS.md)
+- [Wiki Home](docs/wiki/Home.md)
+- [Security Policy](SECURITY.md)
+- [Contributing Guide](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Changelog](CHANGELOG.md)
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the three-layer neural model, Mermaid data-flow diagrams, and voice pipeline.
+## Deployment
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [API Reference](docs/API.md)
-- [Security](docs/SECURITY.md)
-- [Changelog](docs/CHANGELOG.md)
-- [Contributing](docs/CONTRIBUTING.md)
-- [Code of Conduct](docs/CODE_OF_CONDUCT.md)
-
----
-
-## Screenshots
-
-> *Placeholder: Add Synapse OS Desktop Shell, QBurns Runway Dashboard, and Live Voice Assistant screenshots/GIFs here.*
+Synapse OS uses Next.js Server Actions and API Routes. Deploy to **Vercel**, **Netlify**, or any Node.js 20+ host (static-only hosts like GitHub Pages are not supported). Set your environment variables from `.env.example` in your hosting provider's dashboard before deploying.

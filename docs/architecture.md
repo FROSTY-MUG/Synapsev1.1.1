@@ -1,52 +1,24 @@
 # Synapse OS Architecture
 
-Synapse OS is a voice-first, AI-powered Financial Operating System ("AI CFO") built on Next.js 15, React 19, TypeScript, PostgreSQL (`pgvector`), and the Google Gemini Live API.
+Synapse OS is built on **Next.js 15 App Router** with a hybrid client-desktop shell and server-side execution layer.
 
-## 1. Three-Layer Neural Architecture
+## Layers
 
-1. **Generative Layer**: Multimodal synthesis, executive financial narratives, and bidirectional voice interaction powered by `gemini-3.8-live` and `gemini-3.5-transcribe-live`.
-2. **Inference Layer**: Real-time financial computation—QBurns cash burn & runway forecasting, InvestIQ portfolio scoring, Net Worth consolidation, and anomaly detection.
-3. **Agentic Layer**: Intent-driven command routing (`lib/voice/command-router.ts`) that maps verified voice commands to financial modules, enforces RBAC permissions, and logs every execution to the audit trail.
+1. **Web OS Shell (`components/os/webos/`)**:
+   - `WebOSShell.tsx`: Window manager, z-order stacking, keyboard shortcuts (`Cmd/Ctrl + Space`), and session state.
+   - `AppWindow.tsx`: Draggable desktop windows; edge-to-edge full-height sheets on mobile (`< 768px`).
+   - `Taskbar.tsx` & `MacOSMenuBar.tsx`: Responsive dock with safe-area support and top status bar.
+   - `AppRegistry.tsx`: Lazy/modular registry of all OS applications.
 
-## 2. Live Voice Pipeline
+2. **AI & Skills Layer (`lib/` & `components/apps/SkillsApp.tsx`)**:
+   - `lib/skills.ts`: Modular skill definitions with slash commands, declared permission scopes, and `SKILL.md` export.
+   - `lib/ai-client.ts` & `lib/orchestrator-client.ts`: Multi-provider inference (Gemini, OpenRouter/OpenAI, Groq).
+   - `lib/pii.ts`: Client/server PII masking before external LLM inference.
 
-```mermaid
-sequenceDiagram
-    participant Browser as Browser Mic (16kHz PCM16)
-    participant TokenAPI as POST /api/voice/token
-    participant WS as Voice WebSocket / Session
-    participant Liveness as Liveness & VAD Gate
-    participant Gemini as Gemini Live API (3.5-transcribe / 3.8-live)
-    participant Agent as Agentic Command Router
+3. **Server Actions & API Routes (`app/actions/`, `app/api/`)**:
+   - `zod`-validated server actions for mail, invitations, stock quotes, news, and `pgvector` knowledge retrieval.
+   - CSRF-protected Spotify OAuth routes (`/api/auth/spotify/url` and `/api/auth/spotify/callback`).
 
-    Browser->>TokenAPI: Request short-lived ephemeral token
-    TokenAPI-->>Browser: Signed HS256 token (5m TTL) + VAD/Vocab config
-    Browser->>WS: Connect with Bearer ephemeral token
-    Browser->>WS: Stream PCM16 audio chunks
-    WS->>Liveness: Verify RMS, ZCR, dynamic range (anti-replay)
-    WS->>Gemini: Stream audio with finance vocabulary biasing
-    Gemini-->>WS: Incremental transcript + spoken response
-    WS->>Agent: Route command (RBAC + Liveness check)
-    Agent-->>Browser: Spoken + visual response + Audit log
-```
-
-## 3. Real-Time Market Data & Caching Chain
-
-```mermaid
-flowchart LR
-    UI["Dashboard / InvestIQ / Net Worth"] --> API["/api/market/* & /api/finance/*"]
-    API --> Cache{"60s LRU Cache"}
-    Cache -- Hit --> ReturnFresh["Return Cached Quote"]
-    Cache -- Miss --> Yahoo["1. Yahoo Finance (Primary)"]
-    Yahoo -- Fail --> AV["2. Alpha Vantage (Fallback)"]
-    AV -- Fail --> Finnhub["3. Finnhub (Fallback)"]
-    Finnhub -- Fail --> Stale{"Stale Cache?"}
-    Stale -- Yes --> ReturnStale["Return Stale Data + asOf Timestamp"]
-    Stale -- No --> Error["502 Graceful Error"]
-```
-
-## 4. Database & RBAC Overview
-
-- **PostgreSQL (`lib/pg.ts`)**: Stores `portfolio_holdings`, `cash_accounts`, `cash_transactions`, and `knowledge_base` (`pgvector` 768-dim embeddings).
-- **RBAC (`lib/auth/rbac.ts`)**: Dynamic roles (`admin`, `cfo`, `analyst`, `viewer`) with granular permissions (`voice:connect`, `voice:execute`, `voice:sensitive`, `finance:read`, `portfolio:analyze`, `qburns:read`, `audit:read`).
-- **Audit Logging (`lib/audit.ts`)**: Records every agentic execution with `userId`, `orgId`, `prompt`, `retrievedData`, `response`, and `timestamp`.
+4. **Data & Security (`firestore.rules`, `lib/pg.ts`)**:
+   - Cloud Firestore with strict org-scoped RBAC rules.
+   - PostgreSQL + `pgvector` for HNSW semantic search with TLS verification enabled by default.

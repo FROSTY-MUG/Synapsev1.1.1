@@ -241,6 +241,10 @@ export default function VoiceAssistant({ user, onClose }: { user: any, onClose: 
       let isConnected = false;
       let connectionTimeout: NodeJS.Timeout | null = null;
       
+      const tokenData = await fetchEphemeralVoiceToken().catch(() => null);
+      const liveKey = tokenData?.token || process.env.NEXT_PUBLIC_GEMINI_API_KEY || 'MISSING_API_KEY';
+      const ai = new GoogleGenAI({ apiKey: liveKey });
+
       const sessionPromise = ai.live.connect({
         model: "gemini-3.1-flash-live-preview",
         callbacks: {
@@ -424,7 +428,7 @@ export default function VoiceAssistant({ user, onClose }: { user: any, onClose: 
             streamerRef.current?.stopRecording();
             sessionRef.current = null;
           },
-          onerror: (error) => {
+          onerror: (error: unknown) => {
             isConnected = false;
             console.error("Live API Error:", error);
             setStatus('Connection Error - Retrying...');

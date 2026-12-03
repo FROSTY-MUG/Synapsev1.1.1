@@ -1,0 +1,19 @@
+name: Feature Request
+description: Propose a new desktop app, skill, or platform capability
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: What workflow or capability would this improve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the feature, UI, or skill behavior.
+    validations:
+      required: true

@@ -7,16 +7,21 @@ declare global {
 
 let pool: Pool;
 
+const sslConfig =
+  process.env.POSTGRES_SSL_DISABLE === 'true'
+    ? false
+    : { rejectUnauthorized: process.env.POSTGRES_SSL_REJECT_UNAUTHORIZED !== 'false' };
+
 if (process.env.NODE_ENV === 'production') {
   pool = new Pool({
     connectionString: process.env.POSTGRES_URL,
-    ssl: { rejectUnauthorized: false }
+    ssl: sslConfig,
   });
 } else {
   if (!global._pgPool) {
     global._pgPool = new Pool({
       connectionString: process.env.POSTGRES_URL,
-      ssl: { rejectUnauthorized: false }
+      ssl: sslConfig,
     });
   }
   pool = global._pgPool;

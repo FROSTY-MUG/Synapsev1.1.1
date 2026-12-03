@@ -1,35 +1,48 @@
-'use client';
-
 import React, { useState } from 'react';
 import { Database, Search, FileText, Network, Layers, Terminal, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { answerWithRAGClient } from '@/lib/rag-client';
 import ReactMarkdown from 'react-markdown';
 
-export default function RAGView() {
+export default function RAGView({ user }: { user?: any }) {
   const [query, setQuery] = useState("What was our burn in Q3?");
   const [isProcessing, setIsProcessing] = useState(false);
   const [result, setResult] = useState<any>(null);
 
   const handleSearch = async () => {
+    if (!user?.orgId) {
+      alert("Organization data not loaded yet.");
+      return;
+    }
     setIsProcessing(true);
     setResult(null);
     try {
       const response = await answerWithRAGClient(
         query,
-        'default-org',
-        'user-123',
-        'admin'
+        user.orgId,
+        user.uid,
+        user.role || 'viewer'
       );
       
-      setResult({
-        type: 'hybrid',
-        sql: "DYNAMIC_QUERY_ANALYSIS_ACTIVE",
-        textContext: `Retrieved ${response.sources.length} relevant sources from knowledge base.`,
-        graphContext: "Entity resolution performed on retrieved nodes.",
-        summary: response.text,
-        sources: response.sources
-      });
+      if (typeof response === 'string') {
+        setResult({
+          type: 'hybrid',
+          sql: "ACCESS_RESTRICTED",
+          textContext: "Permission check enforced.",
+          graphContext: "Entity resolution skipped.",
+          summary: response,
+          sources: []
+        });
+      } else {
+        setResult({
+          type: 'hybrid',
+          sql: "DYNAMIC_QUERY_ANALYSIS_ACTIVE",
+          textContext: `Retrieved ${response.sources.length} relevant sources from knowledge base.`,
+          graphContext: "Entity resolution performed on retrieved nodes.",
+          summary: response.text,
+          sources: response.sources
+        });
+      }
     } catch (error) {
       console.error("RAG search failed:", error);
     } finally {

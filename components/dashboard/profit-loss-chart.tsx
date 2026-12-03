@@ -40,7 +40,7 @@ export function ProfitLossChart() {
             <Tooltip 
               cursor={{ fill: '#27272a' }}
               contentStyle={{ borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)', backgroundColor: '#18181b', color: '#fff' }}
-              formatter={(value: number) => [`$${Math.abs(value)}k`, '']}
+              formatter={(value: unknown) => [`$${Math.abs(Number(value ?? 0))}k`, '']}
             />
             <ReferenceLine y={0} stroke="#3f3f46" />
             <Bar dataKey="profit" fill="#10b981" radius={[4, 4, 0, 0]} name="Profit" stackId="stack" />
