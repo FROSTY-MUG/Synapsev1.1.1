@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { ShieldCheck, Link2, SlidersHorizontal, EyeOff, FileText, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';

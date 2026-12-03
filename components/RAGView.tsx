@@ -1,27 +1,25 @@
+'use client';
+
 import React, { useState } from 'react';
 import { Database, Search, FileText, Network, Layers, Terminal, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { answerWithRAGClient } from '@/lib/rag-client';
 import ReactMarkdown from 'react-markdown';
 
-export default function RAGView({ user }: { user: any }) {
+export default function RAGView() {
   const [query, setQuery] = useState("What was our burn in Q3?");
   const [isProcessing, setIsProcessing] = useState(false);
   const [result, setResult] = useState<any>(null);
 
   const handleSearch = async () => {
-    if (!user?.orgId) {
-      alert("Organization data not loaded yet.");
-      return;
-    }
     setIsProcessing(true);
     setResult(null);
     try {
       const response = await answerWithRAGClient(
         query,
-        user.orgId,
-        user.uid,
-        user.role || 'viewer'
+        'default-org',
+        'user-123',
+        'admin'
       );
       
       setResult({

@@ -57,10 +57,6 @@ export default function BudgetBrain({ user }: { user: any }) {
   }, [user?.orgId]);
 
   const generateBoardPack = async () => {
-    if (!user?.orgId) {
-      alert("Organization data not loaded yet. Please wait a moment or refresh.");
-      return;
-    }
     setIsGenerating(true);
     try {
       const response = await orchestrateCFOClient(
@@ -72,22 +68,22 @@ export default function BudgetBrain({ user }: { user: any }) {
         user?.role || 'admin'
       );
       setBoardPackResult(response.text);
-    } catch (error: any) {
-      console.error("Failed to generate board pack details:", error);
-      alert(`Failed to generate board pack: ${error.message || 'Unknown error'}`);
+    } catch (error) {
+      console.error("Failed to generate board pack:", error);
+      alert('Failed to generate board pack narrative.');
     } finally {
       setIsGenerating(false);
     }
   };
 
   const chartData = [
-    { month: 'Jan', actual: 400000, forecast: 400000 },
-    { month: 'Feb', actual: 300000, forecast: 320000 },
-    { month: 'Mar', actual: 200000, forecast: 250000 },
-    { month: 'Apr', actual: 278000, forecast: 280000 },
-    { month: 'May', actual: 189000, forecast: 210000 },
-    { month: 'Jun', actual: 239000, forecast: 250000 },
-    { month: 'Jul', actual: 349000, forecast: 360000 },
+    { month: 'Jan', actual: 4000, forecast: 4000 },
+    { month: 'Feb', actual: 3000, forecast: 3200 },
+    { month: 'Mar', actual: 2000, forecast: 2500 },
+    { month: 'Apr', actual: 2780, forecast: 2800 },
+    { month: 'May', actual: 1890, forecast: 2100 },
+    { month: 'Jun', actual: 2390, forecast: 2500 },
+    { month: 'Jul', actual: 3490, forecast: 3600 },
   ];
 
   return (
@@ -147,7 +143,7 @@ export default function BudgetBrain({ user }: { user: any }) {
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#1f1f1f" vertical={false} />
                   <XAxis dataKey="month" stroke="#525252" fontSize={12} tickLine={false} axisLine={false} />
-                  <YAxis stroke="#525252" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `₹${v}`} />
+                  <YAxis stroke="#525252" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `$${v}`} />
                   <Tooltip 
                     contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '12px' }}
                     itemStyle={{ color: '#fff' }}

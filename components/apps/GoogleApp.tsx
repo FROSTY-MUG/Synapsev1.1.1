@@ -14,7 +14,7 @@ declare global {
   }
 }
 
-export default function GoogleApp({ params }: { params?: any }) {
+export default function GoogleApp() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -23,33 +23,45 @@ export default function GoogleApp({ params }: { params?: any }) {
   const [hasKey, setHasKey] = useState(false);
 
   useEffect(() => {
-    setHasKey(true);
+    const checkKey = async () => {
+      if (window.aistudio) {
+        setHasKey(await window.aistudio.hasSelectedApiKey());
+      }
+    };
+    checkKey();
   }, []);
 
-  useEffect(() => {
-    if (params?.query) {
-      setQuery(params.query);
-      setTimeout(() => {
-        // Auto-search if query is provided
-      }, 500);
+  const handleSelectKey = async () => {
+    if (window.aistudio) {
+      await window.aistudio.openSelectKey();
+      setHasKey(true);
     }
-  }, [params]);
+  };
 
   const handleSearch = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!query.trim()) return;
 
+    if (!hasKey) {
+      setError('Please select an API key first.');
+      return;
+    }
+
     setLoading(true);
     setError(null);
 
     try {
-      const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY as string;
+      // Use the platform-injected API_KEY if available.
+      const apiKey = process.env.API_KEY;
+      if (!apiKey) {
+        throw new Error('No API key available.');
+      }
       
       const ai = new GoogleGenAI({ apiKey: apiKey });
       
       if (searchType === 'web') {
         const response = await ai.models.generateContent({
-          model: "gemini-3-flash-preview",
+          model: "gemini-3.1-pro-preview",
           contents: `Search for: ${query}. Provide a list of relevant websites with titles, URLs, and brief descriptions.`,
           config: {
             systemInstruction: "Provide a concise response, limited to 2000 tokens.",
@@ -83,7 +95,6 @@ export default function GoogleApp({ params }: { params?: any }) {
                 searchTypes: { webSearch: {}, imageSearch: {} }
               }
             }],
-            toolConfig: { includeServerSideToolInvocations: true }
           },
         });
 
@@ -140,6 +151,9 @@ export default function GoogleApp({ params }: { params?: any }) {
         <div className="flex gap-4 mb-2">
           <button onClick={() => setSearchType('web')} className={`px-4 py-1 rounded-full text-sm ${searchType === 'web' ? 'bg-blue-600' : 'bg-[#303134]'}`}>Web</button>
           <button onClick={() => setSearchType('image')} className={`px-4 py-1 rounded-full text-sm ${searchType === 'image' ? 'bg-blue-600' : 'bg-[#303134]'}`}>Images</button>
+          {!hasKey && (
+            <button onClick={handleSelectKey} className="px-4 py-1 rounded-full text-sm bg-amber-600 hover:bg-amber-700">Select API Key</button>
+          )}
         </div>
 
         <form onSubmit={handleSearch} className="w-full max-w-2xl relative">
@@ -158,12 +172,6 @@ export default function GoogleApp({ params }: { params?: any }) {
       </div>
 
       <div className="flex-1 overflow-y-auto p-6 custom-scrollbar">
-        {error && (
-          <div className="max-w-2xl mx-auto mb-6 p-4 bg-red-500/10 border border-red-500/50 rounded-xl text-red-400 text-sm flex items-center justify-center">
-            {error}
-          </div>
-        )}
-
         {results.length > 0 && (
           <div className="max-w-2xl mx-auto mb-6 flex justify-end">
             <button onClick={downloadData} className="flex items-center gap-2 text-sm text-blue-400 hover:underline">
@@ -197,6 +205,7 @@ export default function GoogleApp({ params }: { params?: any }) {
                   </div>
                   <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-2 z-10">
                     <button onClick={() => downloadImage(img.url, img.title)} className="p-2 bg-white rounded-full text-black"><Download size={16} /></button>
+                    <button className="p-2 bg-white rounded-full text-black"><ImageIcon size={16} /></button>
                   </div>
                 </div>
               ))}

@@ -27,10 +27,10 @@ export default function DataMarket({ user }: { user: any }) {
   const categories = ['All', 'Financial', 'Consumer', 'B2B', 'Alternative', 'Real Estate'];
   
   const datasets = [
-    { id: 1, name: 'SaaS Benchmark Data 2024', category: 'Financial', price: '₹40,000/mo', rating: 4.8, providers: 'ChartMogul', description: 'Aggregated, anonymized SaaS metrics across 2000+ companies.' },
-    { id: 2, name: 'Consumer Spending Patterns', category: 'Consumer', price: '₹1,00,000/mo', rating: 4.9, providers: 'Visa/Mastercard', description: 'Real-time consumer transaction trends by region and category.' },
-    { id: 3, name: 'Global Supply Chain Logistics', category: 'B2B', price: '₹70,000/mo', rating: 4.5, providers: 'Flexport', description: 'Live tracking of container movements and port congestion data.' },
-    { id: 4, name: 'Satellite Imagery - Retail Traffic', category: 'Alternative', price: '₹2,00,000/mo', rating: 4.7, providers: 'Orbital Insight', description: 'Parking lot occupancy data for top 500 US retailers.' },
+    { id: 1, name: 'SaaS Benchmark Data 2024', category: 'Financial', price: '$499/mo', rating: 4.8, providers: 'ChartMogul', description: 'Aggregated, anonymized SaaS metrics across 2000+ companies.' },
+    { id: 2, name: 'Consumer Spending Patterns', category: 'Consumer', price: '$1,200/mo', rating: 4.9, providers: 'Visa/Mastercard', description: 'Real-time consumer transaction trends by region and category.' },
+    { id: 3, name: 'Global Supply Chain Logistics', category: 'B2B', price: '$850/mo', rating: 4.5, providers: 'Flexport', description: 'Live tracking of container movements and port congestion data.' },
+    { id: 4, name: 'Satellite Imagery - Retail Traffic', category: 'Alternative', price: '$2,500/mo', rating: 4.7, providers: 'Orbital Insight', description: 'Parking lot occupancy data for top 500 US retailers.' },
   ];
 
   const subscriptions = [

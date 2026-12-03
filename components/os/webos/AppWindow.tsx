@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React from 'react';
 import { motion, useDragControls } from 'motion/react';
-import { X, Minus, Maximize2, Sparkles } from 'lucide-react';
+import { X, Maximize2, Minus } from 'lucide-react';
 import { AppDefinition } from './AppRegistry';
 
 interface AppWindowProps {
@@ -17,154 +17,88 @@ interface AppWindowProps {
   children: React.ReactNode;
 }
 
-export default function AppWindow({
-  app,
-  isActive,
-  isMaximized,
+export default function AppWindow({ 
+  app, 
+  isActive, 
+  isMaximized, 
   zIndex,
-  onClose,
-  onMinimize,
-  onMaximize,
+  onClose, 
+  onMinimize, 
+  onMaximize, 
   onFocus,
-  children
+  children 
 }: AppWindowProps) {
   const dragControls = useDragControls();
-  const [hoverLights, setHoverLights] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-  const [controlPosition, setControlPosition] = useState<'left' | 'right'>('left');
-  const headerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const checkScreen = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    checkScreen();
-    window.addEventListener('resize', checkScreen);
-    return () => window.removeEventListener('resize', checkScreen);
-  }, []);
-
-  const handleHeaderMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!headerRef.current) return;
-    const rect = headerRef.current.getBoundingClientRect();
-    const relativeX = e.clientX - rect.left;
-    const isRightHalf = relativeX > rect.width / 2;
-    setControlPosition(isRightHalf ? 'right' : 'left');
-  };
-
-  const renderWindowControls = () => (
-    <div
-      className="flex items-center gap-2 px-1 py-0.5"
-      onMouseEnter={() => setHoverLights(true)}
-      onMouseLeave={() => setHoverLights(false)}
-    >
-      {/* Close (Cross) */}
-      <button
-        onClick={(e) => { e.stopPropagation(); onClose(); }}
-        className={`w-3 h-3 rounded-full flex items-center justify-center transition-all ${
-          isActive ? 'bg-[#ff5f56] hover:bg-[#ff3b30] hover:scale-110 shadow-sm shadow-red-500/30' : 'bg-zinc-600'
-        }`}
-        title="CLOSE (✕)"
-      >
-        <X size={10} className={`text-black font-extrabold transition-opacity ${hoverLights ? 'opacity-100' : 'opacity-70'}`} />
-      </button>
-
-      {/* Minimize */}
-      <button
-        onClick={(e) => { e.stopPropagation(); onMinimize(); }}
-        className={`w-3 h-3 rounded-full flex items-center justify-center transition-all ${
-          isActive ? 'bg-[#ffbd2e] hover:bg-[#ffcc00] hover:scale-110 shadow-sm shadow-amber-500/30' : 'bg-zinc-600'
-        }`}
-        title="MINIMIZE (−)"
-      >
-        <Minus size={10} className={`text-black font-extrabold transition-opacity ${hoverLights ? 'opacity-100' : 'opacity-70'}`} />
-      </button>
-
-      {/* Extend / Maximize */}
-      <button
-        onClick={(e) => { e.stopPropagation(); onMaximize(); }}
-        className={`w-3 h-3 rounded-full flex items-center justify-center transition-all ${
-          isActive ? 'bg-[#27c93f] hover:bg-[#34c759] hover:scale-110 shadow-sm shadow-emerald-500/30' : 'bg-zinc-600'
-        }`}
-        title="EXTEND / MAXIMIZE (⤢)"
-      >
-        <Maximize2 size={9} className={`text-black font-extrabold transition-opacity ${hoverLights ? 'opacity-100' : 'opacity-70'}`} />
-      </button>
-    </div>
-  );
 
   return (
     <motion.div
-      drag={!isMaximized && !isMobile}
+      drag={!isMaximized}
       dragMomentum={false}
       dragControls={dragControls}
       dragListener={false}
-      initial={{ opacity: 0, scale: 0.88, y: 40, filter: 'blur(8px)' }}
-      animate={{
-        opacity: 1,
-        scale: 1,
+      initial={{ opacity: 0, scale: 0.85, y: 40 }}
+      animate={{ 
+        opacity: 1, 
+        scale: 1, 
         y: 0,
-        filter: 'blur(0px)',
         zIndex: zIndex,
-        width: isMaximized || isMobile ? '100vw' : '84vw',
-        height: isMaximized || isMobile ? 'calc(100vh - 32px)' : 'calc(100vh - 175px)',
-        top: isMaximized || isMobile ? '32px' : '48px',
-        left: isMaximized || isMobile ? '0px' : '8vw',
-        borderRadius: isMaximized || isMobile ? 0 : 22
+        width: isMaximized ? '100%' : '85%',
+        height: isMaximized ? '100%' : '88vh',
+        top: isMaximized ? 0 : '6vh',
+        left: isMaximized ? 0 : '7.5%',
+        borderRadius: isMaximized ? 0 : 40
       }}
-      exit={{ opacity: 0, scale: 0.88, y: 40, filter: 'blur(8px)' }}
-      transition={{
-        type: 'tween',
-        duration: 0.18,
-        ease: 'easeOut'
-      }}
-      className={`absolute macos-glass macos-window-shadow flex flex-col overflow-hidden pointer-events-auto border-2 transition-all duration-300 ${
-        isActive
-          ? 'border-white/20 shadow-[0_28px_70px_rgba(0,0,0,0.65)]'
-          : 'border-white/[0.08] opacity-95'
-      }`}
+      exit={{ opacity: 0, scale: 0.85, y: 40 }}
+      transition={{ type: 'spring', damping: 35, stiffness: 300, mass: 0.8 }}
+      className={`absolute bg-black/40 backdrop-blur-[40px] border border-white/10 shadow-[0_50px_100px_rgba(0,0,0,0.8)] flex flex-col overflow-hidden pointer-events-auto transition-shadow duration-500 ${isActive ? 'ring-1 ring-white/20 shadow-[0_80px_150px_rgba(0,0,0,0.9)]' : 'shadow-[0_20px_50px_rgba(0,0,0,0.5)]'}`}
       onClick={onFocus}
     >
-      {/* Smart Window Header Bar */}
-      <div
-        ref={headerRef}
-        className={`h-9 flex items-center justify-between px-4 select-none cursor-default border-b transition-colors relative ${
-          isActive ? 'bg-white/[0.06] border-white/10' : 'bg-white/[0.025] border-white/[0.06]'
-        }`}
-        onMouseMove={handleHeaderMouseMove}
+      {/* Window Title Bar */}
+      <div 
+        className={`h-14 flex items-center px-6 border-b select-none cursor-default transition-all duration-500 ${isActive ? 'bg-white/5 border-white/10' : 'bg-transparent border-white/5'}`}
         onPointerDown={(e) => {
-          if (!isMobile) dragControls.start(e);
+          dragControls.start(e);
         }}
       >
-        {/* Left Side Container */}
-        <div className="flex items-center w-28">
-          {controlPosition === 'left' ? (
-            <div>{renderWindowControls()}</div>
-          ) : (
-            <div className="w-28" />
-          )}
+        {/* macOS Traffic Lights */}
+        <div className="flex items-center gap-2.5 w-24">
+          <button 
+            onClick={(e) => { e.stopPropagation(); onClose(); }}
+            className="w-3.5 h-3.5 rounded-full bg-[#FF5F56] border border-black/10 flex items-center justify-center group hover:brightness-110 active:brightness-90 transition-all shadow-sm"
+          >
+            <X size={10} className="text-black/60 opacity-0 group-hover:opacity-100 transition-opacity" />
+          </button>
+          <button 
+            onClick={(e) => { e.stopPropagation(); onMinimize(); }}
+            className="w-3.5 h-3.5 rounded-full bg-[#FFBD2E] border border-black/10 flex items-center justify-center group hover:brightness-110 active:brightness-90 transition-all shadow-sm"
+          >
+            <Minus size={10} className="text-black/60 opacity-0 group-hover:opacity-100 transition-opacity" />
+          </button>
+          <button 
+            onClick={(e) => { e.stopPropagation(); onMaximize(); }}
+            className="w-3.5 h-3.5 rounded-full bg-[#27C93F] border border-black/10 flex items-center justify-center group hover:brightness-110 active:brightness-90 transition-all shadow-sm"
+          >
+            <Maximize2 size={10} className="text-black/60 opacity-0 group-hover:opacity-100 transition-opacity" />
+          </button>
         </div>
 
-        {/* Application Title */}
-        <div className="flex items-center gap-2 flex-1 justify-center h-full truncate px-2">
-          <app.icon size={15} className={isActive ? 'text-white/80' : 'text-white/40'} />
-          <span className={`text-[13px] font-medium tracking-tight truncate ${isActive ? 'text-white/90' : 'text-white/45'}`}>
-            {app.name}
-          </span>
+        {/* App Title */}
+        <div className="flex-1 flex items-center justify-center gap-3 h-full pointer-events-none">
+          <div className={`p-1.5 rounded-lg ${isActive ? 'bg-white/10' : 'bg-white/5'} transition-colors`}>
+            <app.icon size={16} className={isActive ? 'text-white' : 'text-white/20'} />
+          </div>
+          <span className={`text-sm font-black tracking-tight uppercase tracking-[0.1em] transition-all duration-500 ${isActive ? 'text-white' : 'text-white/20'}`}>{app.name}</span>
         </div>
 
-        {/* Right Side Container */}
-        <div className="flex items-center justify-end w-28">
-          {controlPosition === 'right' ? (
-            <div>{renderWindowControls()}</div>
-          ) : (
-            <div className="w-28" />
-          )}
-        </div>
+        {/* Spacer for centering */}
+        <div className="w-24" />
       </div>
 
-      {/* Glass Body Content */}
-      <div className="flex-1 overflow-y-auto p-3 sm:p-6 custom-scrollbar bg-[#151517]/75 backdrop-blur-2xl text-white font-medium text-sm sm:text-base">
-        {children}
+      {/* Window Content */}
+      <div className="flex-1 overflow-y-auto custom-scrollbar relative">
+        <div className="p-10">
+          {children}
+        </div>
       </div>
     </motion.div>
   );

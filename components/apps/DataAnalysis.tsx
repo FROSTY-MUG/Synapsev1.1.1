@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useRef } from 'react';
 import Papa from 'papaparse';
 import { Upload, FileSpreadsheet, Bot, Send, Loader2, AlertCircle } from 'lucide-react';
@@ -82,7 +84,7 @@ Please analyze the data and provide your insights in Markdown format.
 `;
 
       const response = await ai.models.generateContent({
-        model: 'gemini-3-flash-preview',
+        model: 'gemini-3.1-pro-preview',
         contents: fullPrompt,
       });
 

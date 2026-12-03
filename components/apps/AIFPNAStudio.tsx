@@ -37,9 +37,16 @@ import {
   Legend
 } from 'recharts';
 import { GoogleGenAI } from "@google/genai";
+import Groq from 'groq-sdk';
 
 // Initialize Gemini
 const ai = new GoogleGenAI({ apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || '' });
+
+const getGroq = () => {
+  const apiKey = process.env.NEXT_PUBLIC_GROQ_API_KEY;
+  if (!apiKey) throw new Error("NEXT_PUBLIC_GROQ_API_KEY is not set");
+  return new Groq({ apiKey, dangerouslyAllowBrowser: true });
+};
 
 interface FinancialData {
   month: string;
@@ -116,9 +123,9 @@ export default function AIFPNAStudio({ user }: { user: any }) {
         As a Senior FP&A Manager, analyze the following financial data for the last 6 months:
         ${JSON.stringify(varianceData)}
         
-        Total Actual: ₹${totals.actual.toLocaleString('en-IN')}
-        Total Budget: ₹${totals.budget.toLocaleString('en-IN')}
-        Total Variance: ₹${totals.variance.toLocaleString('en-IN')} (${totals.variancePct.toFixed(2)}%)
+        Total Actual: $${totals.actual.toLocaleString()}
+        Total Budget: $${totals.budget.toLocaleString()}
+        Total Variance: $${totals.variance.toLocaleString()} (${totals.variancePct.toFixed(2)}%)
         
         Provide a concise, professional executive summary including:
         1. Key drivers of the variance.
@@ -133,12 +140,12 @@ export default function AIFPNAStudio({ user }: { user: any }) {
       
       const { maskedText: maskedPrompt, mapping } = maskPII(prompt);
 
-      const response = await ai.models.generateContent({
-        model: "gemini-3-flash-preview",
-        contents: maskedPrompt,
+      const response = await getGroq().chat.completions.create({
+        model: 'llama3-8b-8192',
+        messages: [{ role: 'user', content: maskedPrompt }],
       });
 
-      const rawNarrative = response.text || 'Failed to generate narrative.';
+      const rawNarrative = response.choices[0].message.content || 'Failed to generate narrative.';
       
       // Unmask PII
       const finalNarrative = unmaskPII(rawNarrative, mapping);
@@ -190,10 +197,10 @@ export default function AIFPNAStudio({ user }: { user: any }) {
       {/* KPI Ribbon */}
       <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-4">
         {[
-          { label: 'Actual Revenue', value: `₹${(totals.actual / 10000000).toFixed(2)}Cr`, sub: 'YTD Performance', icon: TrendingUp, color: 'text-white' },
-          { label: 'Predicted Revenue', value: '₹14.2Cr', sub: 'End of Year', icon: Sparkles, color: 'text-emerald-400' },
-          { label: 'Next Year Forecast', value: '₹18.5Cr', sub: 'AI Projection', icon: ArrowUpRight, color: 'text-blue-400' },
-          { label: 'Budget Variance', value: `₹${(totals.variance / 100000).toFixed(1)}L`, sub: `${totals.variancePct > 0 ? '+' : ''}${totals.variancePct.toFixed(1)}% vs Budget`, icon: ArrowUpRight, color: totals.variance >= 0 ? 'text-emerald-500' : 'text-rose-500' },
+          { label: 'Actual Revenue', value: `$${(totals.actual / 1000000).toFixed(2)}M`, sub: 'YTD Performance', icon: TrendingUp, color: 'text-white' },
+          { label: 'Predicted Revenue', value: '$14.2M', sub: 'End of Year', icon: Sparkles, color: 'text-emerald-400' },
+          { label: 'Next Year Forecast', value: '$18.5M', sub: 'AI Projection', icon: ArrowUpRight, color: 'text-blue-400' },
+          { label: 'Budget Variance', value: `$${(totals.variance / 1000).toFixed(1)}K`, sub: `${totals.variancePct > 0 ? '+' : ''}${totals.variancePct.toFixed(1)}% vs Budget`, icon: ArrowUpRight, color: totals.variance >= 0 ? 'text-emerald-500' : 'text-rose-500' },
           { label: 'Forecast Accuracy', value: '98.4%', sub: 'Last 3 Months', icon: CheckCircle2, color: 'text-indigo-400' },
         ].map((kpi, i) => (
           <div key={i} className="bg-[#0f0f0f] p-6 rounded-2xl border border-zinc-800/50 hover:border-zinc-700 transition-colors group">
@@ -261,7 +268,7 @@ export default function AIFPNAStudio({ user }: { user: any }) {
                     fontSize={11} 
                     tickLine={false} 
                     axisLine={false} 
-                    tickFormatter={(v) => `₹${v/1000}k`}
+                    tickFormatter={(v) => `$${v/1000}k`}
                     fontFamily="var(--font-mono)"
                   />
                   <Tooltip 
@@ -355,7 +362,7 @@ export default function AIFPNAStudio({ user }: { user: any }) {
                     <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-zinc-500 border-b border-zinc-800">Month</th>
                     <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-zinc-500 border-b border-zinc-800">Actual</th>
                     <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-zinc-500 border-b border-zinc-800">Budget</th>
-                    <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-zinc-500 border-b border-zinc-800">Variance (₹)</th>
+                    <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-zinc-500 border-b border-zinc-800">Variance ($)</th>
                     <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-zinc-500 border-b border-zinc-800">Variance (%)</th>
                   </tr>
                 </thead>
@@ -363,10 +370,10 @@ export default function AIFPNAStudio({ user }: { user: any }) {
                   {varianceData.map((row, i) => (
                     <tr key={i} className="hover:bg-zinc-900/30 transition-colors group">
                       <td className="px-6 py-4 font-mono text-sm">{row.month}</td>
-                      <td className="px-6 py-4 font-bold text-sm">₹{row.actual.toLocaleString('en-IN')}</td>
-                      <td className="px-6 py-4 text-zinc-400 text-sm">₹{row.budget.toLocaleString('en-IN')}</td>
+                      <td className="px-6 py-4 font-bold text-sm">${row.actual.toLocaleString()}</td>
+                      <td className="px-6 py-4 text-zinc-400 text-sm">${row.budget.toLocaleString()}</td>
                       <td className={`px-6 py-4 text-sm font-bold ${row.budgetVariance >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
-                        {row.budgetVariance >= 0 ? '+' : ''}{row.budgetVariance.toLocaleString('en-IN')}
+                        {row.budgetVariance >= 0 ? '+' : ''}{row.budgetVariance.toLocaleString()}
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-2">

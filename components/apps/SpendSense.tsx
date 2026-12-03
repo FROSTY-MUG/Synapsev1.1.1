@@ -28,7 +28,7 @@ export default function SpendSense({ user }: { user: any }) {
     amount: '',
     vendor: '',
     category: 'Software',
-    currency: 'INR',
+    currency: 'USD',
     type: 'outflow',
     description: ''
   });
@@ -104,129 +104,140 @@ export default function SpendSense({ user }: { user: any }) {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10 pb-12">
       <div className="flex justify-between items-end">
         <div>
-          <h2 className="text-4xl font-black tracking-tighter">SpendSense</h2>
-          <p className="text-zinc-500">Outflow intelligence and autonomous expense monitoring.</p>
+          <h2 className="text-5xl font-black tracking-tighter text-white mb-2">SpendSense</h2>
+          <p className="text-white/40 text-base font-medium tracking-tight">Outflow intelligence and autonomous expense monitoring.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-3">
           <button 
             onClick={handleExport}
-            className="px-6 py-3 bg-zinc-900 text-white rounded-full font-bold hover:bg-zinc-800 flex items-center gap-2 border border-zinc-800"
+            className="px-8 py-4 bg-white/5 text-white rounded-2xl font-black text-sm hover:bg-white/10 flex items-center gap-3 border border-white/10 backdrop-blur-xl transition-all active:scale-95 shadow-xl"
           >
-            <Download size={18} />
+            <Download size={20} className="text-white/40" />
             Export CSV
           </button>
           <button 
             onClick={() => setShowAddModal(true)}
-            className="px-6 py-3 bg-white text-black rounded-full font-bold hover:bg-zinc-200 flex items-center gap-2"
+            className="px-8 py-4 bg-white text-black rounded-2xl font-black text-sm hover:bg-zinc-200 flex items-center gap-3 transition-all active:scale-95 shadow-xl"
           >
-            <Plus size={18} />
+            <Plus size={20} />
             Log Transaction
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        <div className="lg:col-span-3 space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-10">
+        <div className="lg:col-span-3 space-y-8">
           {/* Filters */}
-          <div className="flex items-center gap-4 bg-zinc-900/50 p-2 rounded-2xl border border-zinc-800">
-            <div className="flex-1 flex items-center gap-3 px-4">
-              <Search size={16} className="text-zinc-500" />
-              <input type="text" placeholder="Filter by vendor or category..." className="bg-transparent border-none outline-none text-sm w-full" />
+          <div className="flex items-center gap-4 bg-white/5 backdrop-blur-3xl p-3 rounded-[24px] border border-white/10 shadow-2xl">
+            <div className="flex-1 flex items-center gap-4 px-5 bg-black/40 rounded-2xl border border-white/5 shadow-inner">
+              <Search size={20} className="text-white/20" />
+              <input type="text" placeholder="Filter by vendor or category..." className="bg-transparent border-none outline-none text-base w-full py-4 text-white placeholder:text-white/20 font-medium" />
             </div>
-            <button onClick={() => alert('Filter applied')} className="p-2 hover:bg-zinc-800 rounded-lg text-zinc-400"><Filter size={18} /></button>
+            <button onClick={() => alert('Filter applied')} className="p-4 hover:bg-white/5 rounded-2xl text-white/20 hover:text-white transition-all active:scale-90">
+              <Filter size={24} />
+            </button>
           </div>
 
           {/* Transaction List */}
-          <div className="bg-[#0f0f0f] rounded-3xl border border-zinc-800 overflow-hidden">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-zinc-800">
-                  <th className="p-6 text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Date</th>
-                  <th className="p-6 text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Vendor</th>
-                  <th className="p-6 text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Category</th>
-                  <th className="p-6 text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Amount</th>
-                  <th className="p-6 text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Status</th>
-                  <th className="p-6"></th>
-                </tr>
-              </thead>
-              <tbody>
-                {loading ? (
-                  <tr><td colSpan={6} className="p-20 text-center text-zinc-500">Loading transactions...</td></tr>
-                ) : transactions.length === 0 ? (
-                  <tr><td colSpan={6} className="p-20 text-center text-zinc-500">No transactions found.</td></tr>
-                ) : (
-                  transactions.map((tx) => (
-                    <tr key={tx.id} className="border-b border-zinc-800/50 hover:bg-zinc-800/20 transition-colors group">
-                      <td className="p-6 text-sm text-zinc-400">{tx.timestamp ? format(new Date(tx.timestamp), 'MMM dd, yyyy') : 'N/A'}</td>
-                      <td className="p-6">
-                        <div className="font-bold">{tx.vendor}</div>
-                        {tx.isAnomaly && (
-                          <div className="flex items-center gap-1 text-[10px] text-red-500 font-bold mt-1">
-                            <AlertTriangle size={10} />
-                            ANOMALY DETECTED
+          <div className="bg-white/5 backdrop-blur-3xl rounded-[40px] border border-white/10 overflow-hidden shadow-2xl">
+            <div className="overflow-x-auto custom-scrollbar">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-white/10 bg-white/5">
+                    <th className="p-8 text-[10px] uppercase tracking-[0.2em] text-white/20 font-black">Date</th>
+                    <th className="p-8 text-[10px] uppercase tracking-[0.2em] text-white/20 font-black">Vendor</th>
+                    <th className="p-8 text-[10px] uppercase tracking-[0.2em] text-white/20 font-black">Category</th>
+                    <th className="p-8 text-[10px] uppercase tracking-[0.2em] text-white/20 font-black">Amount</th>
+                    <th className="p-8 text-[10px] uppercase tracking-[0.2em] text-white/20 font-black">Status</th>
+                    <th className="p-8"></th>
+                  </tr>
+                </thead>
+                <tbody className="text-sm">
+                  {loading ? (
+                    <tr><td colSpan={6} className="p-32 text-center text-white/20 font-black uppercase tracking-widest">Loading transactions...</td></tr>
+                  ) : transactions.length === 0 ? (
+                    <tr><td colSpan={6} className="p-32 text-center text-white/20 font-black uppercase tracking-widest">No transactions found.</td></tr>
+                  ) : (
+                    transactions.map((tx) => (
+                      <tr key={tx.id} className="border-b border-white/5 hover:bg-white/5 transition-all group">
+                        <td className="p-8 text-sm text-white/40 font-medium">{tx.timestamp ? format(new Date(tx.timestamp), 'MMM dd, yyyy') : 'N/A'}</td>
+                        <td className="p-8">
+                          <div className="font-black text-white tracking-tight text-base">{tx.vendor}</div>
+                          {tx.isAnomaly && (
+                            <div className="flex items-center gap-1.5 text-[10px] text-rose-500 font-black mt-1.5 uppercase tracking-widest">
+                              <AlertTriangle size={12} className="animate-pulse" />
+                              ANOMALY DETECTED
+                            </div>
+                          )}
+                        </td>
+                        <td className="p-8">
+                          <span className="px-4 py-1.5 bg-white/5 rounded-full text-[11px] font-black uppercase tracking-widest border border-white/5 text-white/60 backdrop-blur-xl">{tx.category}</span>
+                        </td>
+                        <td className="p-8 font-mono font-black text-white text-base">
+                          {tx.amount.toLocaleString('en-US', { style: 'currency', currency: tx.currency })}
+                        </td>
+                        <td className="p-8">
+                          <div className={`flex items-center gap-2.5 text-[11px] font-black uppercase tracking-widest ${
+                            tx.status === 'completed' ? 'text-emerald-400' : 
+                            tx.status === 'failed' ? 'text-rose-500' : 'text-amber-400'
+                          }`}>
+                            {tx.status === 'completed' ? <CheckCircle2 size={16} /> : <AlertTriangle size={16} />}
+                            {tx.status}
                           </div>
-                        )}
-                      </td>
-                      <td className="p-6">
-                        <span className="px-3 py-1 bg-zinc-900 rounded-full text-xs border border-zinc-800">{tx.category}</span>
-                      </td>
-                      <td className="p-6 font-mono font-bold">
-                        {tx.amount.toLocaleString('en-IN', { style: 'currency', currency: tx.currency })}
-                      </td>
-                      <td className="p-6">
-                        <div className={`flex items-center gap-2 text-xs font-bold ${
-                          tx.status === 'completed' ? 'text-emerald-500' : 
-                          tx.status === 'failed' ? 'text-red-500' : 'text-amber-500'
-                        }`}>
-                          {tx.status === 'completed' ? <CheckCircle2 size={14} /> : <AlertTriangle size={14} />}
-                          {tx.status.toUpperCase()}
-                        </div>
-                      </td>
-                      <td className="p-6 text-right">
-                        <button onClick={() => alert('More options')} className="p-2 hover:bg-zinc-800 rounded-lg text-zinc-500 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <MoreHorizontal size={18} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                        </td>
+                        <td className="p-8 text-right">
+                          <button onClick={() => alert('More options')} className="p-3 hover:bg-white/10 rounded-xl text-white/20 hover:text-white opacity-0 group-hover:opacity-100 transition-all active:scale-90">
+                            <MoreHorizontal size={20} />
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
         {/* Sidebar Stats */}
-        <div className="space-y-6">
-          <div className="bg-white text-black p-8 rounded-3xl">
-            <div className="flex items-center gap-2 mb-4">
-              <Sparkles size={20} />
-              <span className="text-xs font-black uppercase tracking-widest">AI Insights</span>
+        <div className="space-y-8">
+          <div className="bg-white p-10 rounded-[48px] shadow-2xl relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:scale-110 transition-transform duration-700">
+              <Sparkles size={120} />
             </div>
-            <p className="text-sm font-medium leading-relaxed">
+            <div className="flex items-center gap-3 mb-6 relative z-10">
+              <div className="p-2 bg-black/5 rounded-xl">
+                <Sparkles size={24} className="text-black" />
+              </div>
+              <span className="text-[11px] font-black uppercase tracking-[0.2em] text-black/40">AI Insights</span>
+            </div>
+            <p className="text-lg font-black tracking-tight text-black leading-tight mb-8 relative z-10">
               Your software spend is up 14% this month. We detected 3 duplicate subscriptions for &quot;SaaS Tool X&quot;.
             </p>
-            <button onClick={() => alert('Optimization process started')} className="mt-6 w-full py-3 bg-black text-white rounded-xl text-xs font-bold hover:bg-zinc-800 transition-colors">
+            <button onClick={() => alert('Optimization process started')} className="w-full py-4 bg-black text-white rounded-2xl text-sm font-black hover:bg-zinc-800 transition-all active:scale-95 shadow-xl relative z-10">
               Optimize Spend
             </button>
           </div>
 
-          <div className="bg-[#0f0f0f] p-8 rounded-3xl border border-zinc-800">
-            <h3 className="text-sm font-bold text-zinc-500 uppercase tracking-widest mb-6">Top Vendors</h3>
-            <div className="space-y-4">
+          <div className="bg-white/5 backdrop-blur-3xl p-10 rounded-[48px] border border-white/10 shadow-2xl">
+            <h3 className="text-[11px] font-black text-white/20 uppercase tracking-[0.2em] mb-8">Top Vendors</h3>
+            <div className="space-y-6">
               {[
-                { name: 'Amazon Web Services', amount: '₹4,20,000', trend: 'up' },
-                { name: 'Google Cloud', amount: '₹2,80,000', trend: 'down' },
-                { name: 'Slack Technologies', amount: '₹1,20,000', trend: 'flat' },
+                { name: 'Amazon Web Services', amount: '$4,200', trend: 'up', color: 'text-rose-400' },
+                { name: 'Google Cloud', amount: '$2,800', trend: 'down', color: 'text-emerald-400' },
+                { name: 'Slack Technologies', amount: '$1,200', trend: 'flat', color: 'text-white/20' },
               ].map((v, i) => (
-                <div key={i} className="flex justify-between items-center">
+                <div key={i} className="flex justify-between items-center group/item">
                   <div>
-                    <p className="text-sm font-bold">{v.name}</p>
-                    <p className="text-xs text-zinc-500">{v.amount}</p>
+                    <p className="text-base font-black text-white tracking-tight group-hover/item:text-blue-400 transition-colors">{v.name}</p>
+                    <p className="text-xs text-white/40 font-bold mt-0.5">{v.amount}</p>
                   </div>
-                  {v.trend === 'up' ? <ArrowUpRight size={16} className="text-red-500" /> : <ArrowDownRight size={16} className="text-emerald-500" />}
+                  <div className={`p-2 rounded-xl bg-white/5 ${v.color}`}>
+                    {v.trend === 'up' ? <ArrowUpRight size={20} /> : v.trend === 'down' ? <ArrowDownRight size={20} /> : <MoreHorizontal size={20} />}
+                  </div>
                 </div>
               ))}
             </div>
@@ -236,92 +247,93 @@ export default function SpendSense({ user }: { user: any }) {
 
       {/* Add Transaction Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-6">
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-xl flex items-center justify-center z-[100] p-6">
           <motion.div 
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="bg-[#0f0f0f] border border-zinc-800 rounded-3xl p-8 max-w-md w-full shadow-2xl"
+            initial={{ scale: 0.9, opacity: 0, y: 20 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            className="bg-zinc-900 border border-white/10 rounded-[48px] p-12 max-w-xl w-full shadow-[0_0_100px_rgba(0,0,0,0.5)] relative overflow-hidden"
           >
-            <div className="flex justify-between items-center mb-8">
-              <h3 className="text-2xl font-black tracking-tighter">New Transaction</h3>
-              <button onClick={() => setShowAddModal(false)} className="p-2 hover:bg-zinc-800 rounded-full"><X size={20} /></button>
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-purple-500/5 pointer-events-none" />
+            <div className="flex justify-between items-center mb-10 relative z-10">
+              <h3 className="text-3xl font-black tracking-tighter text-white">New Transaction</h3>
+              <button onClick={() => setShowAddModal(false)} className="p-3 hover:bg-white/5 rounded-full text-white/20 hover:text-white transition-all active:scale-90"><X size={24} /></button>
             </div>
-            <form onSubmit={handleAddTransaction} className="space-y-6">
-              <div>
-                <label className="text-xs text-zinc-500 uppercase tracking-widest font-bold">Vendor Name</label>
+            <form onSubmit={handleAddTransaction} className="space-y-8 relative z-10">
+              <div className="space-y-3">
+                <label className="text-[10px] text-white/30 uppercase tracking-[0.2em] font-black ml-1">Vendor Name</label>
                 <input 
                   required
                   type="text" 
                   value={newTx.vendor}
                   onChange={e => setNewTx({...newTx, vendor: e.target.value})}
-                  className="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-3 mt-1 outline-none focus:border-white transition-colors" 
+                  className="w-full bg-black/40 border border-white/10 rounded-2xl p-5 outline-none focus:border-white/30 focus:bg-black/60 transition-all text-white font-medium shadow-inner" 
                   placeholder="e.g. AWS"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-xs text-zinc-500 uppercase tracking-widest font-bold">Amount</label>
+              <div className="grid grid-cols-2 gap-8">
+                <div className="space-y-3">
+                  <label className="text-[10px] text-white/30 uppercase tracking-[0.2em] font-black ml-1">Amount</label>
                   <input 
                     required
                     type="number" 
                     value={newTx.amount}
                     onChange={e => setNewTx({...newTx, amount: e.target.value})}
-                    className="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-3 mt-1 outline-none focus:border-white transition-colors" 
+                    className="w-full bg-black/40 border border-white/10 rounded-2xl p-5 outline-none focus:border-white/30 focus:bg-black/60 transition-all text-white font-mono shadow-inner" 
                     placeholder="0.00"
                   />
                 </div>
-                <div>
-                  <label className="text-xs text-zinc-500 uppercase tracking-widest font-bold">Currency</label>
+                <div className="space-y-3">
+                  <label className="text-[10px] text-white/30 uppercase tracking-[0.2em] font-black ml-1">Currency</label>
                   <select 
                     value={newTx.currency}
                     onChange={e => setNewTx({...newTx, currency: e.target.value})}
-                    className="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-3 mt-1 outline-none focus:border-white transition-colors"
+                    className="w-full bg-black/40 border border-white/10 rounded-2xl p-5 outline-none focus:border-white/30 focus:bg-black/60 transition-all text-white font-bold shadow-inner cursor-pointer"
                   >
-                    <option>USD</option>
-                    <option>EUR</option>
-                    <option>GBP</option>
-                    <option>INR</option>
+                    <option className="bg-zinc-900">USD</option>
+                    <option className="bg-zinc-900">EUR</option>
+                    <option className="bg-zinc-900">GBP</option>
+                    <option className="bg-zinc-900">INR</option>
                   </select>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-xs text-zinc-500 uppercase tracking-widest font-bold">Category</label>
+              <div className="grid grid-cols-2 gap-8">
+                <div className="space-y-3">
+                  <label className="text-[10px] text-white/30 uppercase tracking-[0.2em] font-black ml-1">Category</label>
                   <select 
                     value={newTx.category}
                     onChange={e => setNewTx({...newTx, category: e.target.value})}
-                    className="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-3 mt-1 outline-none focus:border-white transition-colors"
+                    className="w-full bg-black/40 border border-white/10 rounded-2xl p-5 outline-none focus:border-white/30 focus:bg-black/60 transition-all text-white font-bold shadow-inner cursor-pointer"
                   >
-                    <option>Software</option>
-                    <option>Marketing</option>
-                    <option>Travel</option>
-                    <option>Office</option>
-                    <option>Payroll</option>
+                    <option className="bg-zinc-900">Software</option>
+                    <option className="bg-zinc-900">Marketing</option>
+                    <option className="bg-zinc-900">Travel</option>
+                    <option className="bg-zinc-900">Office</option>
+                    <option className="bg-zinc-900">Payroll</option>
                   </select>
                 </div>
-                <div>
-                  <label className="text-xs text-zinc-500 uppercase tracking-widest font-bold">Type</label>
+                <div className="space-y-3">
+                  <label className="text-[10px] text-white/30 uppercase tracking-[0.2em] font-black ml-1">Type</label>
                   <select 
                     value={newTx.type}
                     onChange={e => setNewTx({...newTx, type: e.target.value})}
-                    className="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-3 mt-1 outline-none focus:border-white transition-colors"
+                    className="w-full bg-black/40 border border-white/10 rounded-2xl p-5 outline-none focus:border-white/30 focus:bg-black/60 transition-all text-white font-bold shadow-inner cursor-pointer"
                   >
-                    <option value="inflow">Inflow</option>
-                    <option value="outflow">Outflow</option>
+                    <option value="inflow" className="bg-zinc-900">Inflow</option>
+                    <option value="outflow" className="bg-zinc-900">Outflow</option>
                   </select>
                 </div>
               </div>
-              <div>
-                <label className="text-xs text-zinc-500 uppercase tracking-widest font-bold">Description</label>
+              <div className="space-y-3">
+                <label className="text-[10px] text-white/30 uppercase tracking-[0.2em] font-black ml-1">Description</label>
                 <input 
                   type="text" 
                   value={newTx.description}
                   onChange={e => setNewTx({...newTx, description: e.target.value})}
-                  className="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-3 mt-1 outline-none focus:border-white transition-colors" 
+                  className="w-full bg-black/40 border border-white/10 rounded-2xl p-5 outline-none focus:border-white/30 focus:bg-black/60 transition-all text-white font-medium shadow-inner" 
                   placeholder="e.g. Monthly server costs"
                 />
               </div>
-              <button type="submit" className="w-full py-4 bg-white text-black font-bold rounded-xl hover:bg-zinc-200 transition-colors">
+              <button type="submit" className="w-full py-5 bg-white text-black font-black rounded-2xl hover:bg-zinc-200 transition-all active:scale-95 shadow-xl">
                 Save Transaction
               </button>
             </form>

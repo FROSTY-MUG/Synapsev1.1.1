@@ -69,10 +69,10 @@ export default function InvestIQ({ user }: { user: any }) {
   ];
 
   const ladderData = [
-    { instrument: 'FD - HDFC', amount: '₹1,20,00,000', yield: '7.2%', maturity: 'June 15, 2026' },
-    { instrument: 'Liquid Fund - ICICI', amount: '₹85,00,000', yield: '6.8%', maturity: 'Daily' },
-    { instrument: 'T-Bills', amount: '₹2,50,00,000', yield: '6.5%', maturity: 'Sept 30, 2026' },
-    { instrument: 'Corporate Bond', amount: '₹1,50,00,000', yield: '8.1%', maturity: 'Dec 12, 2026' },
+    { instrument: 'FD - HDFC', amount: '$120,000', yield: '7.2%', maturity: 'June 15, 2026' },
+    { instrument: 'Liquid Fund - ICICI', amount: '$85,000', yield: '6.8%', maturity: 'Daily' },
+    { instrument: 'T-Bills', amount: '$250,000', yield: '6.5%', maturity: 'Sept 30, 2026' },
+    { instrument: 'Corporate Bond', amount: '$150,000', yield: '8.1%', maturity: 'Dec 12, 2026' },
   ];
 
   return (
@@ -108,7 +108,7 @@ export default function InvestIQ({ user }: { user: any }) {
         <div className="bg-[#0f0f0f] p-6 rounded-2xl border border-zinc-800">
           <p className="text-zinc-500 text-sm font-medium">Invested Capital</p>
           <div className="flex items-baseline gap-2 mt-2">
-            <h3 className="text-3xl font-bold tracking-tight">₹6.05Cr</h3>
+            <h3 className="text-3xl font-bold tracking-tight">$605,000</h3>
             <span className="text-xs font-bold text-emerald-500">+12.4%</span>
           </div>
         </div>

@@ -1,23 +1,21 @@
-import React, { useState, useCallback, memo } from 'react';
+'use client';
+
+import React, { useState } from 'react';
 import { Bot, CheckCircle2, AlertCircle, RefreshCw, BrainCircuit, Target, ShieldAlert, Send, MessageSquare, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { orchestrateCFOClient } from '@/lib/orchestrator-client';
 import ReactMarkdown from 'react-markdown';
 
-const AgentView = memo(function AgentView({ user }: { user: any }) {
+export default function AgentView() {
   const [status, setStatus] = useState<'idle' | 'analyzing' | 'auditing' | 'correcting' | 'complete'>('idle');
   const [logs, setLogs] = useState<{agent: string, message: string, type: 'info' | 'error' | 'success'}[]>([]);
   const [query, setQuery] = useState('');
   const [finalOutput, setFinalOutput] = useState('');
   const [sources, setSources] = useState<any[]>([]);
 
-  const runOrchestration = useCallback(async (e?: React.FormEvent) => {
+  const runOrchestration = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!query.trim()) return;
-    if (!user?.orgId) {
-      alert("Organization data not loaded yet.");
-      return;
-    }
     
     setStatus('analyzing');
     setFinalOutput('');
@@ -27,11 +25,11 @@ const AgentView = memo(function AgentView({ user }: { user: any }) {
     try {
       const response = await orchestrateCFOClient(
         query,
-        user.orgId,
+        'default-org',
         'lead',
-        user.uid + '-agent-view',
-        user.uid,
-        user.role || 'viewer',
+        'agent-view-thread',
+        'user-123',
+        'admin',
         (statusMsg) => {
           // Map status messages to agents for the log view
           let agent = 'Lead Agent';
@@ -73,7 +71,7 @@ const AgentView = memo(function AgentView({ user }: { user: any }) {
       setLogs(prev => [...prev, { agent: 'System', message: 'Orchestration failed.', type: 'error' }]);
       setStatus('idle');
     }
-  }, [query, user]);
+  };
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
@@ -177,11 +175,9 @@ const AgentView = memo(function AgentView({ user }: { user: any }) {
       </div>
     </div>
   );
-});
+}
 
-export default AgentView;
-
-const AgentCard = memo(function AgentCard({ name, role, active }: { name: string, role: string, active: boolean }) {
+function AgentCard({ name, role, active }: { name: string, role: string, active: boolean }) {
   return (
     <div className={cn(
       "flex items-center justify-between p-3 rounded-lg border transition-all",
@@ -194,4 +190,4 @@ const AgentCard = memo(function AgentCard({ name, role, active }: { name: string
       <span className="text-xs text-zinc-500 bg-zinc-900 px-2 py-1 rounded">{role}</span>
     </div>
   );
-});
+}

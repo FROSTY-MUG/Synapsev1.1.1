@@ -1,42 +1,5 @@
 @import "tailwindcss";
 
-/* ─────────────────────────────
-   Synapse Design Tokens — Apple/SF-inspired palette
-   (Resolves every var(--*) referenced by app components)
-   ───────────────────────────── */
-:root {
-  color-scheme: dark;
-
-  /* Layered translucent surfaces (macOS-style) */
-  --surface-0: #171719;
-  --surface-1: rgba(28, 28, 30, 0.72);
-  --surface-2: rgba(44, 44, 46, 0.66);
-  --surface-3: rgba(58, 58, 60, 0.6);
-
-  /* SF-style text hierarchy */
-  --text-primary: rgba(255, 255, 255, 0.94);
-  --text-secondary: rgba(255, 255, 255, 0.72);
-  --text-tertiary: rgba(235, 235, 245, 0.55);
-  --text-ghost: rgba(235, 235, 245, 0.38);
-
-  /* Accent system */
-  --accent-primary: #7db4ff;
-  --accent-primary-glow: rgba(125, 180, 255, 0.24);
-  --accent-primary-dim: rgba(125, 180, 255, 0.14);
-  --accent-purple: #bf5af2;
-  --accent-success: #32d74b;
-  --accent-success-dim: rgba(48, 209, 88, 0.16);
-  --accent-danger: #ff453a;
-  --accent-danger-dim: rgba(255, 69, 58, 0.16);
-  --accent-warning: #ffd60a;
-  --accent-warning-dim: rgba(255, 214, 10, 0.14);
-  --accent-cyan: #64d2ff;
-
-  /* Glass material system */
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-premium: 0 24px 70px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-}
-
 @layer utilities {
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -54,234 +17,64 @@
     background: transparent;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.25);
-    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.2);
   }
 
-  /* Lean macOS materials — subtle translucency, hairline borders */
-  .macos-glass {
-    background: rgba(30, 31, 34, 0.78);
-    backdrop-filter: blur(28px) saturate(135%);
-    -webkit-backdrop-filter: blur(28px) saturate(135%);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 60px -18px rgba(0, 0, 0, 0.7);
-  }
-
-  .macos-menu-glass {
-    background: rgba(28, 29, 32, 0.78);
-    backdrop-filter: blur(24px) saturate(135%);
-    -webkit-backdrop-filter: blur(24px) saturate(135%);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+  .glass-panel {
+    @apply bg-white/10 dark:bg-black/40 backdrop-blur-2xl border border-white/20 dark:border-white/10;
   }
 
   .glass-card {
-    background: rgba(48, 49, 53, 0.72);
-    backdrop-filter: blur(20px) saturate(125%);
-    -webkit-backdrop-filter: blur(20px) saturate(125%);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    @apply bg-white/5 dark:bg-white/5 backdrop-blur-xl border border-white/10 hover:bg-white/10 transition-all duration-300;
   }
-
-  .glass-card-hover {
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .glass-card-hover:hover {
-    background: rgba(67, 68, 73, 0.78);
-    border-color: rgba(255, 255, 255, 0.22);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 34px -10px rgba(0, 0, 0, 0.55);
-    transform: translateY(-1px);
-  }
-
-  .macos-window-shadow {
-    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.35), 0 20px 50px -16px rgba(0, 0, 0, 0.6);
-  }
-
-  /* Accent color sugar (used as Tailwind classes across apps) */
-  .text-accent-primary { color: var(--accent-primary); }
-  .text-accent-success { color: var(--accent-success); }
-  .text-accent-danger { color: var(--accent-danger); }
-  .text-accent-warning { color: var(--accent-warning); }
-  .text-accent-purple { color: var(--accent-purple); }
-  .bg-accent-cyan { background: var(--accent-cyan); }
-  .bg-accent-primary { background: var(--accent-primary); }
-  .bg-accent-success { background: var(--accent-success); }
-  .bg-accent-danger { background: var(--accent-danger); }
-
-  /* MacOS-style range sliders */
-  input[type='range'].macos-slider {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 100%;
-    height: 16px;
-    background: transparent;
-    cursor: pointer;
-  }
-  input[type='range'].macos-slider::-webkit-slider-runnable-track {
-    height: 4px;
-    border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.16);
-  }
-  input[type='range'].macos-slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    margin-top: -6px;
-    width: 16px;
-    height: 16px;
-    border-radius: 9999px;
-    background: #fff;
-    border: none;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-    transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  input[type='range'].macos-slider::-webkit-slider-thumb:hover {
-    transform: scale(1.12);
-  }
-  input[type='range'].macos-slider::-moz-range-track {
-    height: 4px;
-    border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.16);
-  }
-  input[type='range'].macos-slider::-moz-range-thumb {
-    width: 16px;
-    height: 16px;
-    border-radius: 9999px;
-    background: #fff;
-    border: none;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-  }
-
-  /* Skeleton shimmer — premium loading state */
-  .skeleton {
-    position: relative;
-    overflow: hidden;
-    background: rgba(255, 255, 255, 0.06);
-    border-radius: 0.75rem;
-  }
-  .skeleton::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    transform: translateX(-100%);
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-    animation: shimmer 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  }
-
-  /* Motion utilities */
-  @keyframes fade-in {
-    from { opacity: 0; transform: translateY(5px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .animate-fade-in { animation: fade-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
-
-  @keyframes breathe {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.45; transform: scale(0.86); }
-  }
-  .animate-breathe { animation: breathe 2.4s ease-in-out infinite; }
-
-  @keyframes number-in {
-    from { opacity: 0; transform: translateY(6px); filter: blur(2px); }
-    to { opacity: 1; transform: translateY(0); filter: blur(0); }
-  }
-  .animate-number { animation: number-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
-
-  @keyframes shimmer {
-    100% { transform: translateX(100%); }
-  }
-  .animate-shimmer {
-    position: relative;
-    overflow: hidden;
-    background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.09), rgba(255,255,255,0.03));
-    background-size: 200% 100%;
-    animation: shimmer 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  }
-
-  @keyframes spin-slow {
-    from { transform: rotate(0deg) scale(1.05); }
-    to { transform: rotate(360deg) scale(1.05); }
-  }
-  .animate-spin-slow { animation: spin-slow 4s linear infinite; }
-
-  @keyframes bounce-slow {
-    0%, 100% { transform: translateY(-5px) scale(1.05); }
-    50% { transform: translateY(5px) scale(1.02); }
-  }
-  .animate-bounce-slow { animation: bounce-slow 2s ease-in-out infinite; }
 
   .markdown-body {
-    @apply space-y-4 text-base font-medium;
+    @apply space-y-4;
   }
   .markdown-body p {
-    @apply leading-relaxed;
+    @apply leading-relaxed text-zinc-300;
   }
   .markdown-body h1, .markdown-body h2, .markdown-body h3 {
-    @apply font-black tracking-tight text-white mt-6 mb-2 uppercase;
+    @apply font-bold tracking-tight text-white mt-6 mb-2;
   }
-  .markdown-body h1 { @apply text-3xl; }
-  .markdown-body h2 { @apply text-2xl; }
-  .markdown-body h3 { @apply text-xl; }
+  .markdown-body h1 { @apply text-2xl; }
+  .markdown-body h2 { @apply text-xl; }
+  .markdown-body h3 { @apply text-lg; }
   .markdown-body ul, .markdown-body ol {
-    @apply pl-6 space-y-2;
+    @apply pl-6 space-y-2 text-zinc-300;
   }
   .markdown-body ul { @apply list-disc; }
   .markdown-body ol { @apply list-decimal; }
   .markdown-body code {
-    @apply bg-white/10 border border-white/15 px-2 py-1 rounded-md text-sm font-mono font-bold text-cyan-300;
+    @apply bg-zinc-800 px-1.5 py-0.5 rounded text-xs font-mono text-emerald-400;
   }
   .markdown-body pre {
-    @apply bg-black/60 backdrop-blur-xl border border-white/20 p-5 rounded-2xl overflow-x-auto my-4 shadow-xl;
+    @apply bg-zinc-900 border border-zinc-800 p-4 rounded-xl overflow-x-auto my-4;
   }
   .markdown-body pre code {
-    @apply bg-transparent p-0 text-zinc-100;
+    @apply bg-transparent p-0 text-zinc-300;
   }
   .markdown-body blockquote {
-    @apply border-l-4 border-cyan-400 pl-4 italic text-zinc-300 font-medium;
+    @apply border-l-4 border-zinc-700 pl-4 italic text-zinc-400;
   }
   .markdown-body a {
-    @apply text-cyan-400 hover:underline font-bold;
+    @apply text-blue-400 hover:underline;
   }
 }
 
 body {
-  background-color: #171719 !important;
-  color: #ffffff !important;
+  background-color: #000000;
+  color: #f4f4f5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  user-select: none;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Outfit", "Plus Jakarta Sans", "Segoe UI", Roboto, sans-serif;
-  letter-spacing: 0;
+  overflow: hidden;
 }
 
-@media print {
-  body {
-    background-color: white !important;
-    color: black !important;
-  }
-  header, nav, footer, .no-print {
-    display: none !important;
-  }
-  * {
-    box-shadow: none !important;
-    text-shadow: none !important;
-    background: transparent !important;
-  }
-}
-
-@keyframes accordion-down {
-  from { height: 0 }
-  to { height: var(--radix-accordion-content-height) }
-}
-@keyframes accordion-up {
-  from { height: var(--radix-accordion-content-height) }
-  to { height: 0 }
-}
-.animate-accordion-down {
-  animation: accordion-down 0.2s ease-out;
-}
-.animate-accordion-up {
-  animation: accordion-up 0.2s ease-out;
+::selection {
+  background: rgba(59, 130, 246, 0.3);
+  color: white;
 }

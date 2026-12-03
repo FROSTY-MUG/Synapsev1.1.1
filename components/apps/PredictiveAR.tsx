@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { 
   Plus, 
   Search, 
@@ -104,9 +104,9 @@ export default function PredictiveAR({ user }: { user: any }) {
         <div className="lg:col-span-2 space-y-6">
           <div className="grid grid-cols-3 gap-4">
             {[
-              { label: 'Total Receivables', value: '₹1,58,20,000', icon: TrendingUp, color: 'text-emerald-500' },
+              { label: 'Total Receivables', value: '$158,200', icon: TrendingUp, color: 'text-emerald-500' },
               { label: 'Avg. Collection Time', value: '22 Days', icon: Clock, color: 'text-zinc-400' },
-              { label: 'High Risk Amount', value: '₹12,40,000', icon: AlertCircle, color: 'text-red-500' },
+              { label: 'High Risk Amount', value: '$12,400', icon: AlertCircle, color: 'text-red-500' },
             ].map((stat, i) => (
               <div key={i} className="bg-[#0f0f0f] p-6 rounded-2xl border border-zinc-800">
                 <div className="flex items-center gap-2 mb-2">
@@ -157,7 +157,7 @@ export default function PredictiveAR({ user }: { user: any }) {
                           <div className="text-[10px] text-zinc-500">INV-{inv.id.slice(-6).toUpperCase()}</div>
                         </td>
                         <td className="p-4 text-sm text-zinc-400">{format(new Date(inv.dueDate), 'MMM dd')}</td>
-                        <td className="p-4 font-mono font-bold">₹{inv.amount.toLocaleString('en-IN')}</td>
+                        <td className="p-4 font-mono font-bold">${inv.amount.toLocaleString()}</td>
                         <td className="p-4">
                           <span className={`px-2 py-1 rounded-full text-[10px] font-black uppercase border ${getRiskColor(getRiskLevel(inv.riskScore))}`}>
                             {getRiskLevel(inv.riskScore)}
@@ -197,7 +197,7 @@ export default function PredictiveAR({ user }: { user: any }) {
                 <div className="space-y-4">
                   <div className="flex justify-between text-sm">
                     <span className="text-zinc-500">Amount Due</span>
-                    <span className="font-bold">₹{selectedInvoice.amount.toLocaleString('en-IN')}</span>
+                    <span className="font-bold">${selectedInvoice.amount.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-zinc-500">Due Date</span>
@@ -257,8 +257,4 @@ export default function PredictiveAR({ user }: { user: any }) {
       </div>
     </div>
   );
-}
-
-function AnimatePresence({ children, mode }: { children: React.ReactNode, mode?: "wait" | "popLayout" | "sync" }) {
-  return <>{children}</>;
 }

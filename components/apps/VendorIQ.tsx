@@ -27,11 +27,11 @@ export default function VendorIQ({ user }: { user: any }) {
   const [searchQuery, setSearchQuery] = useState('');
 
   const vendorList = [
-    { name: 'AWS India', category: 'Cloud Infra', spend: '₹45,20,000', renewal: 'May 12, 2026', score: 92, status: 'Active' },
-    { name: 'Google Workspace', category: 'SaaS', spend: '₹12,80,000', renewal: 'April 22, 2026', score: 88, status: 'Expiring' },
-    { name: 'Slack Technologies', category: 'SaaS', spend: '₹8,40,000', renewal: 'June 15, 2026', score: 75, status: 'Active' },
-    { name: 'Zoom Video', category: 'SaaS', spend: '₹5,20,000', renewal: 'April 10, 2026', score: 62, status: 'Urgent' },
-    { name: 'Adobe Creative', category: 'Design', spend: '₹3,10,000', renewal: 'July 01, 2026', score: 81, status: 'Active' },
+    { name: 'AWS India', category: 'Cloud Infra', spend: '$45,200', renewal: 'May 12, 2026', score: 92, status: 'Active' },
+    { name: 'Google Workspace', category: 'SaaS', spend: '$12,800', renewal: 'April 22, 2026', score: 88, status: 'Expiring' },
+    { name: 'Slack Technologies', category: 'SaaS', spend: '$8,400', renewal: 'June 15, 2026', score: 75, status: 'Active' },
+    { name: 'Zoom Video', category: 'SaaS', spend: '$5,200', renewal: 'April 10, 2026', score: 62, status: 'Urgent' },
+    { name: 'Adobe Creative', category: 'Design', spend: '$3,100', renewal: 'July 01, 2026', score: 81, status: 'Active' },
   ];
 
   const filteredVendors = vendorList.filter(v => v.name.toLowerCase().includes(searchQuery.toLowerCase()));
@@ -148,12 +148,12 @@ export default function VendorIQ({ user }: { user: any }) {
                 </div>
                 <p className="text-sm font-bold mb-1">Duplicate SaaS Subscriptions</p>
                 <p className="text-xs text-zinc-400 mb-3">Both Zoom and Google Meet are being used across 3 departments.</p>
-                <p className="text-emerald-500 font-bold text-sm">Potential Savings: ₹1,20,000/yr</p>
+                <p className="text-emerald-500 font-bold text-sm">Potential Savings: $1,200/yr</p>
               </div>
               <div className="p-4 bg-zinc-900/50 rounded-2xl border border-zinc-800">
                 <p className="text-sm font-bold mb-1">Unused Licenses</p>
                 <p className="text-xs text-zinc-400 mb-3">12 Adobe Creative Cloud licenses have zero activity in 30 days.</p>
-                <p className="text-amber-500 font-bold text-sm">Potential Savings: ₹84,000/yr</p>
+                <p className="text-amber-500 font-bold text-sm">Potential Savings: $840/yr</p>
               </div>
             </div>
           </div>

@@ -37,11 +37,11 @@ export default function Treasury({ user }: { user: any }) {
   };
 
   const liquidityMetrics = [
-    { label: 'Total Liquidity', value: '₹1,24,00,000', change: '+12.4%', icon: Landmark, color: 'text-emerald-500' },
-    { label: 'Cash Flow (MTD)', value: '+₹1,42,500', change: '+5.2%', icon: Zap, color: 'text-blue-500' },
-    { label: 'Crypto Assets', value: '₹85,200', change: '-2.1%', icon: Wallet, color: 'text-amber-500' },
-    { label: 'Amount in Hand', value: '₹42,000', change: 'Stable', icon: CreditCard, color: 'text-zinc-400' },
-    { label: 'Bonds & T-Bills', value: '₹4,50,000', change: '+0.5%', icon: ShieldCheck, color: 'text-purple-500' },
+    { label: 'Total Liquidity', value: '$1,240,000', change: '+12.4%', icon: Landmark, color: 'text-emerald-500' },
+    { label: 'Cash Flow (MTD)', value: '+$142,500', change: '+5.2%', icon: Zap, color: 'text-blue-500' },
+    { label: 'Crypto Assets', value: '$85,200', change: '-2.1%', icon: Wallet, color: 'text-amber-500' },
+    { label: 'Amount in Hand', value: '$42,000', change: 'Stable', icon: CreditCard, color: 'text-zinc-400' },
+    { label: 'Bonds & T-Bills', value: '$450,000', change: '+0.5%', icon: ShieldCheck, color: 'text-purple-500' },
   ];
 
   const cashData = [
@@ -108,7 +108,7 @@ export default function Treasury({ user }: { user: any }) {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={cashData} layout="vertical">
                 <CartesianGrid strokeDasharray="3 3" stroke="#1f1f1f" horizontal={false} />
-                <XAxis type="number" stroke="#525252" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `₹${v/1000}k`} />
+                <XAxis type="number" stroke="#525252" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `$${v/1000}k`} />
                 <YAxis dataKey="name" type="category" stroke="#525252" fontSize={12} tickLine={false} axisLine={false} width={100} />
                 <Tooltip 
                   cursor={{ fill: '#18181b' }}
@@ -132,7 +132,7 @@ export default function Treasury({ user }: { user: any }) {
               <BarChart data={forecastData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#1f1f1f" vertical={false} />
                 <XAxis dataKey="day" stroke="#525252" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis stroke="#525252" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `₹${v/1000}k`} />
+                <YAxis stroke="#525252" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `$${v/1000}k`} />
                 <Tooltip 
                   cursor={{ fill: '#18181b' }}
                   contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '12px' }}
@@ -151,10 +151,10 @@ export default function Treasury({ user }: { user: any }) {
           <h3 className="text-lg font-bold mb-6">Connected Accounts</h3>
           <div className="space-y-4">
             {[
-              { name: 'HDFC Bank - Current', acc: '**** 4291', balance: '₹4,50,000', status: 'Connected', icon: Landmark },
-              { name: 'ICICI Bank - Savings', acc: '**** 8821', balance: '₹2,80,000', status: 'Connected', icon: Landmark },
-              { name: 'Coinbase - Primary', acc: 'BTC/ETH/SOL', balance: '₹85,200', status: 'Connected', icon: Wallet },
-              { name: 'SVB - Venture Debt', acc: '**** 5567', balance: '₹1,25,000', status: 'Syncing', icon: Landmark },
+              { name: 'HDFC Bank - Current', acc: '**** 4291', balance: '$450,000', status: 'Connected', icon: Landmark },
+              { name: 'ICICI Bank - Savings', acc: '**** 8821', balance: '$280,000', status: 'Connected', icon: Landmark },
+              { name: 'Coinbase - Primary', acc: 'BTC/ETH/SOL', balance: '$85,200', status: 'Connected', icon: Wallet },
+              { name: 'SVB - Venture Debt', acc: '**** 5567', balance: '$125,000', status: 'Syncing', icon: Landmark },
             ].map((acc, i) => (
               <div key={i} className="flex items-center justify-between p-4 bg-zinc-900/50 rounded-2xl border border-zinc-800 hover:bg-zinc-800/50 transition-colors cursor-pointer group">
                 <div className="flex items-center gap-4">
@@ -182,10 +182,10 @@ export default function Treasury({ user }: { user: any }) {
           <h3 className="text-lg font-bold mb-6">Top Investors</h3>
           <div className="space-y-4">
             {[
-              { name: 'Sequoia Capital', round: 'Series B', amount: '₹12.5Cr', date: 'Jan 2024', icon: Users },
-              { name: 'Andreessen Horowitz', round: 'Series B', amount: '₹8.0Cr', date: 'Jan 2024', icon: Users },
-              { name: 'Tiger Global', round: 'Series A', amount: '₹5.2Cr', date: 'June 2023', icon: Users },
-              { name: 'Y Combinator', round: 'Seed', amount: '₹50L', date: 'Dec 2022', icon: Users },
+              { name: 'Sequoia Capital', round: 'Series B', amount: '$12.5M', date: 'Jan 2024', icon: Users },
+              { name: 'Andreessen Horowitz', round: 'Series B', amount: '$8.0M', date: 'Jan 2024', icon: Users },
+              { name: 'Tiger Global', round: 'Series A', amount: '$5.2M', date: 'June 2023', icon: Users },
+              { name: 'Y Combinator', round: 'Seed', amount: '$500k', date: 'Dec 2022', icon: Users },
             ].map((inv, i) => (
               <div key={i} className="flex items-center justify-between p-4 bg-zinc-900/50 rounded-2xl border border-zinc-800 hover:bg-zinc-800/50 transition-colors cursor-pointer group">
                 <div className="flex items-center gap-4">

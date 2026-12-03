@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { motion } from 'motion/react';
-import { LayoutGrid, Mic } from 'lucide-react';
+import React from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { AppDefinition, AppId } from './AppRegistry';
 
 interface TaskbarProps {
@@ -15,140 +14,79 @@ interface TaskbarProps {
   apps: AppDefinition[];
 }
 
-export default function Taskbar({
-  openApps,
-  activeApp,
-  minimizedApps,
-  onAppClick,
-  onStartClick,
+export default function Taskbar({ 
+  openApps, 
+  activeApp, 
+  minimizedApps, 
+  onAppClick, 
+  onStartClick, 
   isStartOpen,
-  apps
+  apps 
 }: TaskbarProps) {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-
-  const pinnedApps: AppId[] = [
-    'dashboard',
-    'spendsense',
-    'predictivear',
-    'fpnastudio',
-    'taxpilot',
-    'vendoriq',
-    'investiq',
-    'explorer',
-    'terminal',
-    'calculator',
-    'calendar',
-    'notes',
-    'music',
-    'aibrain',
-    'settings'
-  ];
-
-  const dockApps = Array.from(new Set([...pinnedApps, ...openApps]));
+  const pinnedApps: AppId[] = ['dashboard', 'calculator', 'calendar', 'notes'];
+  const taskbarApps = Array.from(new Set([...pinnedApps, ...openApps]));
 
   return (
-    <div className="fixed bottom-1.5 sm:bottom-3 left-0 right-0 h-20 flex items-end justify-center px-2 z-[160] pointer-events-none max-w-full">
-      <motion.div
-        className="macos-glass px-2 py-1.5 rounded-[22px] flex items-center gap-2 sm:gap-2.5 shadow-[0_18px_50px_rgba(0,0,0,0.55)] pointer-events-auto border-white/10 relative max-w-[98vw] overflow-x-auto no-scrollbar"
-        initial={{ y: 60, opacity: 0, scale: 0.9 }}
-        animate={{ y: 0, opacity: 1, scale: 1 }}
-        transition={{ type: 'spring', damping: 20, stiffness: 220 }}
-      >
-        {/* Launchpad Button */}
-        <div
-          className="relative group flex flex-col items-center cursor-pointer shrink-0"
+    <div className="fixed bottom-6 left-0 right-0 flex items-center justify-center px-4 z-[100] pointer-events-none">
+      <div className="bg-black/40 backdrop-blur-[40px] border border-white/10 px-4 py-3 rounded-[32px] flex items-end gap-3 shadow-[0_30px_100px_rgba(0,0,0,0.8)] pointer-events-auto relative overflow-hidden group/taskbar">
+        <div className="absolute inset-0 bg-gradient-to-t from-white/5 to-transparent pointer-events-none" />
+        
+        {/* Start Button / Launchpad */}
+        <button 
           onClick={onStartClick}
+          className={`relative group flex items-center justify-center rounded-2xl transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] origin-bottom ${isStartOpen ? 'w-16 h-16 bg-white/20 shadow-2xl' : 'w-14 h-14 hover:w-20 hover:h-20 hover:bg-white/10 active:scale-90'}`}
         >
-          <div className="relative flex flex-col items-center">
-            <button
-              className={`w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-[14px] transition-all duration-300 border ${
-                isStartOpen
-                  ? 'bg-white/20 border-white/25 scale-105 shadow-lg'
-                  : 'bg-white/10 border-white/10 hover:bg-white/20 hover:scale-105 hover:border-white/20'
-              }`}
-            >
-              <LayoutGrid size={22} className="text-white drop-shadow-md" />
-            </button>
+          <div className="grid grid-cols-2 gap-1 p-2">
+            <div className="w-2.5 h-2.5 bg-blue-500 rounded-[2px] shadow-[0_0_10px_rgba(59,130,246,0.5)]" />
+            <div className="w-2.5 h-2.5 bg-emerald-500 rounded-[2px] shadow-[0_0_10px_rgba(16,185,129,0.5)]" />
+            <div className="w-2.5 h-2.5 bg-amber-500 rounded-[2px] shadow-[0_0_10px_rgba(245,158,11,0.5)]" />
+            <div className="w-2.5 h-2.5 bg-rose-500 rounded-[2px] shadow-[0_0_10px_rgba(244,63,94,0.5)]" />
           </div>
-
-          <div className="hidden md:block absolute -top-14 left-1/2 -translate-x-1/2 px-3 py-1 bg-black/95 backdrop-blur-xl border border-white/20 rounded-xl text-xs font-black text-white uppercase tracking-wider whitespace-nowrap opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none shadow-2xl z-50">
-            LAUNCHPAD
+          {/* Tooltip */}
+          <div className="absolute -top-14 left-1/2 -translate-x-1/2 px-4 py-2 bg-black/90 backdrop-blur-2xl border border-white/10 rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] whitespace-nowrap opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none shadow-2xl translate-y-4 group-hover:translate-y-0 text-white">
+            Launchpad
           </div>
-        </div>
+        </button>
 
-        <div className="w-0.5 h-7 sm:h-8 bg-white/20 mx-0.5 sm:mx-1 shrink-0" />
+        <div className="w-[1px] h-10 bg-white/10 mx-2 self-center" />
 
-        {/* Dock Icons Container */}
-        <div className="flex items-center gap-2 sm:gap-3.5">
-          {dockApps.map((appId, idx) => {
+        {/* Open Apps */}
+        <div className="flex items-end gap-3">
+          {taskbarApps.map((appId) => {
             const app = apps.find(a => a.id === appId);
             if (!app) return null;
-
             const isOpen = openApps.includes(appId);
             const isActive = activeApp === appId;
             const isMinimized = minimizedApps.includes(appId);
 
-            let scale = 1;
-            if (hoveredIndex !== null) {
-              const distance = Math.abs(hoveredIndex - idx);
-              if (distance === 0) scale = 1.22;
-              else if (distance === 1) scale = 1.1;
-            }
-
             return (
-              <div
+              <button
                 key={appId}
-                className="relative group flex flex-col items-center cursor-pointer pb-2 shrink-0"
-                onMouseEnter={() => setHoveredIndex(idx)}
-                onMouseLeave={() => setHoveredIndex(null)}
                 onClick={() => onAppClick(appId)}
+                className={`relative group flex items-center justify-center rounded-2xl transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] origin-bottom ${isActive ? 'w-16 h-16 bg-white/10 shadow-2xl' : 'w-14 h-14 hover:w-20 hover:h-20 hover:bg-white/5 active:scale-90'}`}
               >
-                <motion.div
-                  animate={{ scale }}
-                  transition={{ type: 'spring', damping: 18, stiffness: 320 }}
-                  className={`w-11 h-11 sm:w-12 sm:h-12 rounded-[14px] ${app.color} flex items-center justify-center border-white/15 shadow-lg transition-colors will-change-transform ${
-                    isActive ? 'shadow-white/20' : 'hover:border-white/35'
-                  } ${isMinimized ? 'opacity-50' : 'opacity-100'}`}
-                >
-                  <app.icon size={22} className="text-white drop-shadow-md sm:size-[26px]" />
-                </motion.div>
-
-                {isOpen && (
-                  <div
-                    className={`absolute bottom-0 w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full transition-all duration-300 ${
-                      isActive ? 'bg-cyan-300 shadow-[0_0_12px_#67e8f9]' : 'bg-white/70'
-                    }`}
+                <div className={`w-full h-full flex items-center justify-center rounded-[24%] ${app.color} shadow-inner relative overflow-hidden transition-all duration-500 group-hover:rotate-6 group-hover:scale-110`}>
+                  <div className="absolute inset-0 bg-gradient-to-br from-white/30 via-transparent to-black/20 pointer-events-none" />
+                  <app.icon 
+                    size={28} 
+                    className={`text-white transition-all duration-500 drop-shadow-2xl ${isMinimized ? 'opacity-40 scale-75 grayscale blur-[1px]' : 'opacity-100 scale-100'}`} 
                   />
-                )}
-
-                <div className="hidden md:block absolute -top-14 left-1/2 -translate-x-1/2 px-3 py-1 bg-black/95 backdrop-blur-xl border border-white/20 rounded-xl text-xs font-black text-white uppercase tracking-wider whitespace-nowrap opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none shadow-2xl z-50">
-                  {app.name.toUpperCase()}
                 </div>
-              </div>
+                
+                {/* Active Indicator (macOS style dot) */}
+                {isOpen && (
+                  <div className={`absolute -bottom-2 left-1/2 -translate-x-1/2 h-1.5 w-1.5 rounded-full bg-white transition-all duration-500 shadow-[0_0_12px_rgba(255,255,255,0.8)] ${isActive ? 'scale-125 opacity-100' : 'scale-100 opacity-40'}`} />
+                )}
+                
+                {/* Tooltip */}
+                <div className="absolute -top-14 left-1/2 -translate-x-1/2 px-4 py-2 bg-black/90 backdrop-blur-2xl border border-white/10 rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] whitespace-nowrap opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none shadow-2xl translate-y-4 group-hover:translate-y-0 text-white">
+                  {app.name}
+                </div>
+              </button>
             );
           })}
         </div>
-
-        <div className="w-0.5 h-7 sm:h-8 bg-white/20 mx-0.5 sm:mx-1 shrink-0" />
-
-        {/* Voice AI Dock Button */}
-        <div
-          className="relative group flex flex-col items-center cursor-pointer shrink-0"
-          onClick={() => onAppClick('voice')}
-        >
-          <div className="relative flex flex-col items-center">
-            <button
-              className="w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-[14px] bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 border-white/20 shadow-lg hover:scale-105 active:scale-95 transition-transform duration-200"
-            >
-              <Mic size={22} className="text-white/90 sm:size-[26px]" />
-            </button>
-          </div>
-
-          <div className="hidden md:block absolute -top-14 left-1/2 -translate-x-1/2 px-3 py-1 bg-black/95 backdrop-blur-xl border border-white/20 rounded-xl text-xs font-black text-white uppercase tracking-wider whitespace-nowrap opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none shadow-2xl z-50">
-            SYNAPSE VOICE
-          </div>
-        </div>
-      </motion.div>
+      </div>
     </div>
   );
 }
