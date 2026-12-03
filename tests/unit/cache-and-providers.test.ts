@@ -51,9 +51,10 @@ describe('Market Data Provider Fallback Chain', () => {
   it('falls back to Alpha Vantage then Finnhub when upstream fails', async () => {
     const fetcher: HttpFetcher = {
       get: async (url: string) => {
-        if (url.includes('yahoo.com')) throw new Error('Yahoo 429');
-        if (url.includes('alphavantage.co')) throw new Error('AV 429');
-        if (url.includes('finnhub.io')) {
+        const host = new URL(url).hostname;
+        if (host.endsWith('yahoo.com')) throw new Error('Yahoo 429');
+        if (host.endsWith('alphavantage.co')) throw new Error('AV 429');
+        if (host.endsWith('finnhub.io')) {
           return { data: { c: 415.2, d: 3.1, dp: 0.75 } };
         }
         throw new Error('Unexpected URL');
