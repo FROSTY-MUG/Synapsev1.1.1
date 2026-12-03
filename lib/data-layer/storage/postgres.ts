@@ -1,8 +1,23 @@
 import { Pool } from 'pg';
 
+function getConnectionString(): string | undefined {
+  if (process.env.POSTGRES_URL) return process.env.POSTGRES_URL;
+  const { POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_HOST, POSTGRES_PORT, POSTGRES_DATABASE } = process.env;
+  if (!POSTGRES_HOST || !POSTGRES_USER || !POSTGRES_DATABASE) return undefined;
+  const user = encodeURIComponent(POSTGRES_USER);
+  const pass = POSTGRES_PASSWORD ? `:${encodeURIComponent(POSTGRES_PASSWORD)}` : '';
+  const port = POSTGRES_PORT || '5432';
+  return `postgresql://${user}${pass}@${POSTGRES_HOST}:${port}/${encodeURIComponent(POSTGRES_DATABASE)}`;
+}
+
 const pool = new Pool({
-  connectionString: process.env.POSTGRES_URL || `postgresql://${process.env.POSTGRES_USER}:${process.env.POSTGRES_PASSWORD}@${process.env.POSTGRES_HOST}:${process.env.POSTGRES_PORT}/${process.env.POSTGRES_DATABASE}`,
-  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
+  connectionString: getConnectionString(),
+  ssl:
+    process.env.POSTGRES_SSL_DISABLE === 'true'
+      ? false
+      : process.env.NODE_ENV === 'production'
+        ? { rejectUnauthorized: process.env.POSTGRES_SSL_REJECT_UNAUTHORIZED !== 'false' }
+        : false,
 });
 
 export const query = (text: string, params?: any[]) => pool.query(text, params);

@@ -10,15 +10,88 @@ import {
 } from "firebase/firestore";
 
 /**
+ * Safe recursive-descent arithmetic evaluator (no eval / no Function).
+ * Supports +, -, *, /, %, parentheses, unary +/-, and decimal numbers.
+ */
+function safeEvaluateMath(expr: string): number {
+  const sanitized = expr.replace(/\s+/g, '');
+  if (!sanitized || !/^[0-9+\-*/%.()]+$/.test(sanitized)) {
+    throw new Error('Invalid characters in expression');
+  }
+
+  let pos = 0;
+
+  function parseExpression(): number {
+    let left = parseTerm();
+    while (pos < sanitized.length && (sanitized[pos] === '+' || sanitized[pos] === '-')) {
+      const op = sanitized[pos++];
+      const right = parseTerm();
+      left = op === '+' ? left + right : left - right;
+    }
+    return left;
+  }
+
+  function parseTerm(): number {
+    let left = parseFactor();
+    while (
+      pos < sanitized.length &&
+      (sanitized[pos] === '*' || sanitized[pos] === '/' || sanitized[pos] === '%')
+    ) {
+      const op = sanitized[pos++];
+      const right = parseFactor();
+      if ((op === '/' || op === '%') && right === 0) {
+        throw new Error('Division by zero');
+      }
+      left = op === '*' ? left * right : op === '/' ? left / right : left % right;
+    }
+    return left;
+  }
+
+  function parseFactor(): number {
+    if (sanitized[pos] === '+') {
+      pos++;
+      return parseFactor();
+    }
+    if (sanitized[pos] === '-') {
+      pos++;
+      return -parseFactor();
+    }
+    if (sanitized[pos] === '(') {
+      pos++;
+      const val = parseExpression();
+      if (sanitized[pos] !== ')') {
+        throw new Error('Mismatched parentheses');
+      }
+      pos++;
+      return val;
+    }
+    const start = pos;
+    while (pos < sanitized.length && /[0-9.]/.test(sanitized[pos])) {
+      pos++;
+    }
+    if (start === pos) {
+      throw new Error('Expected number');
+    }
+    const num = Number(sanitized.slice(start, pos));
+    if (!Number.isFinite(num)) {
+      throw new Error('Invalid number');
+    }
+    return num;
+  }
+
+  const result = parseExpression();
+  if (pos !== sanitized.length || !Number.isFinite(result)) {
+    throw new Error('Unexpected trailing characters');
+  }
+  return result;
+}
+
+/**
  * Tool: Calculate (Deterministic Math Engine)
  */
 export async function calculate(expression: string) {
   try {
-    // Strict regex validation to prevent code injection
-    if (!/^[0-9+\-*/().\s]+$/.test(expression)) {
-      throw new Error("Expression contains invalid characters. Only numbers and basic operators are allowed.");
-    }
-    const result = new Function(`return ${expression}`)();
+    const result = safeEvaluateMath(expression);
     return {
       expression,
       result

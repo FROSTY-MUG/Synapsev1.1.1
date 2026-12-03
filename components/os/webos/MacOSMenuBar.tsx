@@ -153,7 +153,7 @@ export default function MacOSMenuBar({
 
         {/* Dropdown Menu Items */}
         <div className="hidden lg:flex items-center">
-          {(Object.keys(menuItems) as MenuKey[]).filter(Boolean).map((item) => (
+          {(Object.keys(menuItems) as Array<Exclude<MenuKey, null>>).map((item) => (
             <div key={item} className="relative">
               <button
                 onClick={() => setOpenMenu(openMenu === item ? null : item)}

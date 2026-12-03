@@ -1,21 +1,26 @@
 'use server';
 
 import axios from 'axios';
+import { z } from 'zod';
 
 const API_KEY = process.env.FINNHUB_API_KEY;
 const BASE_URL = 'https://finnhub.io/api/v1';
 
+const symbolSchema = z.string().trim().min(1).max(16).regex(/^[A-Za-z0-9.:-]+$/);
+
 export async function getStockPrice(symbol: string) {
   try {
+    const parsed = symbolSchema.safeParse(symbol);
+    if (!parsed.success) return null;
     if (!API_KEY) {
-      console.warn("FINNHUB_API_KEY is not set.");
       return null;
     }
     const response = await axios.get(`${BASE_URL}/quote`, {
       params: {
-        symbol,
-        token: API_KEY
-      }
+        symbol: parsed.data,
+        token: API_KEY,
+      },
+      timeout: 8000,
     });
 
     const quote = response.data;
