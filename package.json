@@ -46,7 +46,7 @@
     "react-dom": "^19.2.1",
     "react-markdown": "^10.1.0",
     "recharts": "^3.8.1",
-    "resend": "^6.10.0",
+    "resend": "^6.41.0",
     "supports-color": "^11.0.0",
     "tailwind-merge": "^3.5.0",
     "ws": "^8.23.1",
