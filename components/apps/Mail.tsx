@@ -85,7 +85,7 @@ export default function Mail() {
   const [selectedEmail, setSelectedEmail] = useState<any | null>(null);
   const [isSorting, setIsSorting] = useState(false);
   
-  const [emails, setEmails] = useState(() => {
+  const [emails, setEmails] = useState<any[]>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('synapse-mail-data');
       if (saved) return JSON.parse(saved);

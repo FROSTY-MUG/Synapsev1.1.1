@@ -98,19 +98,6 @@ export default function TaskManager({ user, openApps, onCloseApp, apps }: TaskMa
           )}
         </div>
       </div>
-
-      <style jsx>{`
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 4px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: #27272a;
-          border-radius: 10px;
-        }
-      `}</style>
     </div>
   );
 }

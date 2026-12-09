@@ -8,10 +8,12 @@ export async function logAuditTrail(
   retrievedData: any[],
   response: string
 ) {
+  if (process.env.VITEST || process.env.NODE_ENV === 'test') return;
   try {
     await addDoc(collection(db, 'audit_logs'), {
       userId,
       orgId,
+      action: 'rag_query',
       prompt,
       retrievedData: JSON.stringify(retrievedData),
       response,

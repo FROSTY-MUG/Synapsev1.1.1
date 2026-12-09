@@ -23,12 +23,12 @@ export default function Taskbar({
   isStartOpen,
   apps 
 }: TaskbarProps) {
-  const pinnedApps: AppId[] = ['dashboard', 'calculator', 'calendar', 'notes'];
+  const pinnedApps: AppId[] = ['dashboard', 'skills', 'aibrain', 'calculator', 'calendar', 'notes'];
   const taskbarApps = Array.from(new Set([...pinnedApps, ...openApps]));
 
   return (
-    <div className="fixed bottom-6 left-0 right-0 flex items-center justify-center px-4 z-[100] pointer-events-none">
-      <div className="bg-black/40 backdrop-blur-[40px] border border-white/10 px-4 py-3 rounded-[32px] flex items-end gap-3 shadow-[0_30px_100px_rgba(0,0,0,0.8)] pointer-events-auto relative overflow-hidden group/taskbar">
+    <div className="fixed bottom-3 sm:bottom-6 left-0 right-0 flex items-center justify-center px-2 sm:px-4 z-[100] pointer-events-none pb-safe">
+      <div className="bg-black/40 backdrop-blur-[40px] border border-white/10 px-3 sm:px-4 py-2 sm:py-3 rounded-2xl sm:rounded-[32px] flex items-end gap-2 sm:gap-3 shadow-[0_30px_100px_rgba(0,0,0,0.8)] pointer-events-auto relative max-w-[96vw] overflow-x-auto no-scrollbar group/taskbar">
         <div className="absolute inset-0 bg-gradient-to-t from-white/5 to-transparent pointer-events-none" />
         
         {/* Start Button / Launchpad */}

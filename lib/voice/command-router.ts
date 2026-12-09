@@ -121,7 +121,7 @@ export async function routeVoiceCommand(
     spokenResponse = `Treasury liquidity telemetry synchronized.`;
   }
 
-  await logAuditTrail(userId, orgId, transcript, [data], spokenResponse).catch(() => {});
+  void logAuditTrail(userId, orgId, transcript, [data], spokenResponse).catch(() => {});
 
   return {
     matched: true,

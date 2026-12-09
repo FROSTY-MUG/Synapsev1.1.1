@@ -1,13 +1,15 @@
 # Synapse OS Wiki
 
-Welcome to the **Synapse OS** (`Synapsev1.1.1`) Wiki — the voice-first AI Financial Operating System ("AI CFO") built on Next.js 15, TypeScript, PostgreSQL, and the Google Gemini Live API.
+Welcome to the **Synapse OS** documentation wiki!
 
-## Navigation
-- [Getting Started](Getting-Started)
-- [Architecture](Architecture)
-- [Voice Interface](Voice-Interface)
-- [Financial Modules](Financial-Modules)
-- [Security](Security)
-- [API Reference](API-Reference)
-- [Testing](Testing)
-- [FAQ](FAQ)
+## Pages
+
+- [[Security Model|Security-Model]] — Authentication, Firestore RBAC, OAuth CSRF protection, and SQL injection prevention
+- [[Skills System|Skills-System]] — Authoring, exporting, and running modular AI skills
+- [[API and Actions|API-and-Actions]] — Server actions, environment variables, and deployment requirements
+
+## Quick Links
+
+- [Architecture Overview](../ARCHITECTURE.md)
+- [Contributing Guide](../../CONTRIBUTING.md)
+- [Security Policy](../../SECURITY.md)

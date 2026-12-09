@@ -228,7 +228,7 @@ export default function Dashboard({ user, liveFeed }: { user: any, liveFeed: any
                   contentStyle={{ backgroundColor: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(12px)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '20px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)' }}
                   itemStyle={{ fontSize: '13px', fontWeight: '900', color: '#3b82f6' }}
                   labelStyle={{ color: 'rgba(255,255,255,0.4)', marginBottom: '8px', fontSize: '10px', fontWeight: '900', textTransform: 'uppercase', letterSpacing: '0.1em' }}
-                  formatter={(value: number) => [`$${value.toLocaleString()}`, 'Spend']}
+                  formatter={(value: unknown) => [`$${Number(value ?? 0).toLocaleString()}`, 'Spend']}
                 />
                 <Bar dataKey="spend" fill="url(#colorSpend)" radius={[10, 10, 4, 4]} barSize={40} />
               </BarChart>
@@ -272,7 +272,7 @@ export default function Dashboard({ user, liveFeed }: { user: any, liveFeed: any
                     contentStyle={{ backgroundColor: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(12px)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px' }}
                     itemStyle={{ fontSize: '12px', fontWeight: 'bold', color: '#818cf8' }}
                     labelStyle={{ display: 'none' }}
-                    formatter={(value: number) => [`$${value.toLocaleString()}`, 'Price']}
+                    formatter={(value: unknown) => [`$${Number(value ?? 0).toLocaleString()}`, 'Price']}
                   />
                   <Line type="monotone" dataKey="price" stroke="#818cf8" strokeWidth={4} dot={false} activeDot={{ r: 6, fill: '#fff', stroke: '#818cf8', strokeWidth: 3 }} />
                 </LineChart>

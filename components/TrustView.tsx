@@ -1,5 +1,3 @@
-'use client';
-
 import React, { useState } from 'react';
 import { ShieldCheck, Link2, SlidersHorizontal, EyeOff, FileText, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -154,7 +152,7 @@ export default function TrustView() {
                   <Tooltip 
                     contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px' }}
                     itemStyle={{ color: '#10b981' }}
-                    formatter={(value: number) => [`$${(value / 1000000).toFixed(2)}M`, 'Cash Position']}
+                    formatter={(value: unknown) => [`$${(Number(value ?? 0) / 1000000).toFixed(2)}M`, 'Cash Position']}
                   />
                   <Line 
                     type="monotone" 

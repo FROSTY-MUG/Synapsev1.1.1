@@ -249,20 +249,6 @@ export default function SynapseMusic() {
         onTimeUpdate={handleTimeUpdate}
         onEnded={nextTrack}
       />
-
-      <style jsx global>{`
-        @keyframes music-bar {
-          0%, 100% { height: 4px; }
-          50% { height: 12px; }
-        }
-        .scrollbar-hide::-webkit-scrollbar {
-          display: none;
-        }
-        .scrollbar-hide {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-      `}</style>
     </div>
   );
 }
