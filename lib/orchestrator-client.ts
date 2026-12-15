@@ -164,7 +164,7 @@ export async function orchestrateCFOClient(
       thinkingConfig: { thinkingLevel: ThinkingLevel.HIGH }
     };
 
-    const chat = ai.chats.create({
+    const chat = (ai as GoogleGenAI).chats.create({
       model,
       config,
       history
@@ -204,7 +204,7 @@ export async function orchestrateCFOClient(
         } else if (call.name === "answerWithRAG") {
           onStatusUpdate?.("Searching internal knowledge base...");
           const ragResult = await answerWithRAGClient(args.query as string, args.orgId as string, userId, userRole);
-          result = ragResult.text;
+          result = typeof ragResult === 'string' ? ragResult : ragResult.text;
         } else if (call.name === "search_news") {
           onStatusUpdate?.(`Searching news for: ${args.query}...`);
           result = await search_news(args.query as string);

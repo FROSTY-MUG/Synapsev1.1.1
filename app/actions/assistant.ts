@@ -151,6 +151,7 @@ IMPORTANT: When using the send_email tool, note that unless the user has verifie
       messages.push(messageContent as any);
 
       for (const toolCall of messageContent.tool_calls) {
+        if (toolCall.type !== 'function') continue;
         const functionName = toolCall.function.name;
         const args = JSON.parse(toolCall.function.arguments);
         let functionResult = '';

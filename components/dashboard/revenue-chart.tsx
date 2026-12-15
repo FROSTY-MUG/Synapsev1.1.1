@@ -55,7 +55,7 @@ export function RevenueChart() {
             />
             <Tooltip 
               contentStyle={{ borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)', backgroundColor: '#18181b', color: '#fff' }}
-              formatter={(value: number) => [`$${value}k`, '']}
+              formatter={(value: unknown) => [`$${Number(value ?? 0)}k`, '']}
             />
             <Area 
               type="monotone" 

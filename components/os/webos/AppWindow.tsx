@@ -55,48 +55,51 @@ export default function AppWindow({
     >
       {/* Window Title Bar */}
       <div 
-        className={`h-14 flex items-center px-6 border-b select-none cursor-default transition-all duration-500 ${isActive ? 'bg-white/5 border-white/10' : 'bg-transparent border-white/5'}`}
+        className={`h-12 sm:h-14 flex items-center px-3 sm:px-6 border-b select-none cursor-default transition-all duration-500 ${isActive ? 'bg-white/5 border-white/10' : 'bg-transparent border-white/5'}`}
         onPointerDown={(e) => {
           dragControls.start(e);
         }}
       >
         {/* macOS Traffic Lights */}
-        <div className="flex items-center gap-2.5 w-24">
+        <div className="flex items-center gap-2 sm:gap-2.5 w-24">
           <button 
             onClick={(e) => { e.stopPropagation(); onClose(); }}
-            className="w-3.5 h-3.5 rounded-full bg-[#FF5F56] border border-black/10 flex items-center justify-center group hover:brightness-110 active:brightness-90 transition-all shadow-sm"
+            aria-label={`Close ${app.name}`}
+            className="w-6 h-6 sm:w-3.5 sm:h-3.5 rounded-full bg-[#FF5F56] border border-black/10 flex items-center justify-center group hover:brightness-110 active:brightness-90 transition-all shadow-sm"
           >
-            <X size={10} className="text-black/60 opacity-0 group-hover:opacity-100 transition-opacity" />
+            <X size={10} className="text-black/70 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity" />
           </button>
           <button 
             onClick={(e) => { e.stopPropagation(); onMinimize(); }}
-            className="w-3.5 h-3.5 rounded-full bg-[#FFBD2E] border border-black/10 flex items-center justify-center group hover:brightness-110 active:brightness-90 transition-all shadow-sm"
+            aria-label={`Minimize ${app.name}`}
+            className="w-6 h-6 sm:w-3.5 sm:h-3.5 rounded-full bg-[#FFBD2E] border border-black/10 flex items-center justify-center group hover:brightness-110 active:brightness-90 transition-all shadow-sm"
           >
-            <Minus size={10} className="text-black/60 opacity-0 group-hover:opacity-100 transition-opacity" />
+            <Minus size={10} className="text-black/70 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity" />
           </button>
           <button 
             onClick={(e) => { e.stopPropagation(); onMaximize(); }}
-            className="w-3.5 h-3.5 rounded-full bg-[#27C93F] border border-black/10 flex items-center justify-center group hover:brightness-110 active:brightness-90 transition-all shadow-sm"
+            aria-label={`Maximize ${app.name}`}
+            className="hidden sm:flex w-3.5 h-3.5 rounded-full bg-[#27C93F] border border-black/10 items-center justify-center group hover:brightness-110 active:brightness-90 transition-all shadow-sm"
           >
             <Maximize2 size={10} className="text-black/60 opacity-0 group-hover:opacity-100 transition-opacity" />
           </button>
         </div>
 
         {/* App Title */}
-        <div className="flex-1 flex items-center justify-center gap-3 h-full pointer-events-none">
+        <div className="flex-1 flex items-center justify-center gap-2 sm:gap-3 h-full pointer-events-none truncate">
           <div className={`p-1.5 rounded-lg ${isActive ? 'bg-white/10' : 'bg-white/5'} transition-colors`}>
             <app.icon size={16} className={isActive ? 'text-white' : 'text-white/20'} />
           </div>
-          <span className={`text-sm font-black tracking-tight uppercase tracking-[0.1em] transition-all duration-500 ${isActive ? 'text-white' : 'text-white/20'}`}>{app.name}</span>
+          <span className={`text-xs sm:text-sm font-black tracking-tight uppercase tracking-[0.1em] truncate transition-all duration-500 ${isActive ? 'text-white' : 'text-white/20'}`}>{app.name}</span>
         </div>
 
         {/* Spacer for centering */}
-        <div className="w-24" />
+        <div className="w-12 sm:w-24" />
       </div>
 
       {/* Window Content */}
       <div className="flex-1 overflow-y-auto custom-scrollbar relative">
-        <div className="p-10">
+        <div className="p-4 sm:p-8 lg:p-10">
           {children}
         </div>
       </div>

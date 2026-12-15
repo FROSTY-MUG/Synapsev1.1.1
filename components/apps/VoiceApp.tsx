@@ -13,6 +13,9 @@ export default function VoiceApp() {
   const [isMuted, setIsMuted] = useState(false);
 
   const transcriptRef = useRef('');
+  const recognitionRef = useRef<any>(null);
+  const synthRef = useRef<SpeechSynthesis | null>(null);
+  const handleSpeechSubmitRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     transcriptRef.current = transcript;
@@ -63,11 +66,9 @@ export default function VoiceApp() {
     };
   }, []);
 
-  const handleSpeechSubmitRef = useRef<() => void>(() => {});
-
   useEffect(() => {
-    handleSpeechSubmitRef.current = handleSpeechSubmit;
-  }, [handleSpeechSubmit]);
+    // Synced below handleSpeechSubmit
+  }, []);
 
   const toggleListening = () => {
     if (state === 'listening') {
@@ -79,6 +80,28 @@ export default function VoiceApp() {
       recognitionRef.current?.start();
     }
   };
+
+  const speak = useCallback((text: string) => {
+    if (!synthRef.current || isMuted) {
+      setState('idle');
+      return;
+    }
+
+    setState('speaking');
+    const utterance = new SpeechSynthesisUtterance(text);
+    const voices = synthRef.current.getVoices();
+    const premiumVoice = voices.find(v => v.lang.includes('en') && (v.name.includes('Google') || v.name.includes('Premium') || v.name.includes('Natural')));
+    if (premiumVoice) utterance.voice = premiumVoice;
+
+    utterance.pitch = 1.0;
+    utterance.rate = 1.05;
+
+    utterance.onend = () => {
+      setState('idle');
+    };
+
+    synthRef.current.speak(utterance);
+  }, [isMuted]);
 
   const handleSpeechSubmit = useCallback(async () => {
     if (!transcript.trim()) {
@@ -148,28 +171,9 @@ export default function VoiceApp() {
     }
   }, [speak, transcript]);
 
-  const speak = useCallback((text: string) => {
-    if (!synthRef.current || isMuted) {
-      setState('idle');
-      return;
-    }
-
-    setState('speaking');
-    const utterance = new SpeechSynthesisUtterance(text);
-    // Try to find a premium/natural sounding English voice
-    const voices = synthRef.current.getVoices();
-    const premiumVoice = voices.find(v => v.lang.includes('en') && (v.name.includes('Google') || v.name.includes('Premium') || v.name.includes('Natural')));
-    if (premiumVoice) utterance.voice = premiumVoice;
-
-    utterance.pitch = 1.0;
-    utterance.rate = 1.05;
-
-    utterance.onend = () => {
-      setState('idle');
-    };
-
-    synthRef.current.speak(utterance);
-  }, [isMuted]);
+  useEffect(() => {
+    handleSpeechSubmitRef.current = handleSpeechSubmit;
+  }, [handleSpeechSubmit]);
 
   const getOrbStateClasses = () => {
     switch (state) {

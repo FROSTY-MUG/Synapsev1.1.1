@@ -182,12 +182,7 @@ export default function GestureController() {
               {showDebug && (
                 <div className="relative w-48 h-36 bg-black rounded-lg overflow-hidden border border-gray-300">
                   <video ref={videoRef} className="hidden" />
-                  <canvas ref={canvasRef} className="w-full h-full object-cover mirror" width={640} height={480} />
-                  <style jsx>{`
-                    .mirror {
-                      transform: scaleX(-1);
-                    }
-                  `}</style>
+                  <canvas ref={canvasRef} className="w-full h-full object-cover -scale-x-100" width={640} height={480} />
                 </div>
               )}
 

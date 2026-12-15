@@ -200,50 +200,49 @@ export default function WebOSShell() {
 
   if (loading) {
     return (
-      <div className="h-screen w-screen bg-black flex flex-col items-center justify-center">
-        <div className="w-24 h-24 relative">
-          <div className="absolute inset-0 border-4 border-blue-500/20 rounded-full" />
-          <div className="absolute inset-0 border-4 border-blue-500 rounded-full border-t-transparent animate-spin" />
+      <main className="min-h-dvh w-screen bg-[#020617] flex flex-col items-center justify-center">
+        <div className="w-16 h-16 relative" role="status" aria-label="Loading Synapse OS">
+          <div className="absolute inset-0 border-4 border-cyan-500/20 rounded-full" />
+          <div className="absolute inset-0 border-4 border-cyan-400 rounded-full border-t-transparent animate-spin" />
         </div>
-        <h1 className="mt-8 text-2xl font-black tracking-tighter text-white animate-pulse">SYNAPSE OS</h1>
-      </div>
+        <h1 className="mt-6 text-xl font-bold tracking-tight text-slate-100">SYNAPSE OS</h1>
+      </main>
     );
   }
 
   if (!user) {
     return (
-      <div className="h-screen w-screen bg-black flex items-center justify-center overflow-hidden relative">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 via-black to-purple-600/20" />
-        <div className="absolute top-0 left-0 w-full h-full bg-[url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop')] bg-cover bg-center opacity-20 blur-xl scale-110" />
+      <main className="min-h-dvh w-screen bg-[#020617] flex items-center justify-center overflow-hidden relative px-4">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(34,211,238,0.14),transparent_50%),radial-gradient(ellipse_at_bottom_right,rgba(99,102,241,0.16),transparent_50%)]" />
         
         <motion.div 
-          initial={{ opacity: 0, scale: 0.9 }}
+          initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="relative z-10 w-full max-w-md p-12 bg-white/5 backdrop-blur-3xl border border-white/10 shadow-[0_30px_100px_-20px_rgba(0,0,0,0.8)] rounded-[48px] text-center"
+          transition={{ duration: 0.2 }}
+          className="relative z-10 w-full max-w-md p-8 sm:p-10 bg-slate-900/75 backdrop-blur-2xl border border-slate-700/50 shadow-[0_30px_100px_-20px_rgba(2,6,23,0.9)] rounded-3xl text-center"
         >
-          <div className="w-24 h-24 bg-white rounded-[28%] mx-auto mb-10 flex items-center justify-center shadow-2xl rotate-12 relative overflow-hidden group">
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-500 via-emerald-500 to-rose-500 opacity-10 group-hover:opacity-20 transition-opacity" />
-            <div className="grid grid-cols-2 gap-1.5 p-3 relative z-10">
-              <div className="w-5 h-5 bg-blue-500 rounded-md shadow-lg" />
-              <div className="w-5 h-5 bg-emerald-500 rounded-md shadow-lg" />
-              <div className="w-5 h-5 bg-amber-500 rounded-md shadow-lg" />
-              <div className="w-5 h-5 bg-rose-500 rounded-md shadow-lg" />
+          <div className="w-20 h-20 bg-slate-950 border border-slate-700/70 rounded-2xl mx-auto mb-8 flex items-center justify-center shadow-xl relative overflow-hidden">
+            <div className="grid grid-cols-2 gap-1.5 p-2.5 relative z-10">
+              <div className="w-4 h-4 bg-cyan-400 rounded-sm" />
+              <div className="w-4 h-4 bg-emerald-400 rounded-sm" />
+              <div className="w-4 h-4 bg-amber-400 rounded-sm" />
+              <div className="w-4 h-4 bg-indigo-400 rounded-sm" />
             </div>
           </div>
-          <h1 className="text-5xl font-black tracking-tighter text-white mb-3">Synapse OS</h1>
-          <p className="text-white/40 text-base font-medium mb-16 tracking-tight">The AI-Native CFO Operating System</p>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-50 mb-2">Synapse OS</h1>
+          <p className="text-slate-400 text-sm sm:text-base mb-10">The AI-Native Executive Operating System</p>
           
           <button 
             onClick={handleSignIn}
-            className="w-full py-5 bg-white text-black rounded-2xl font-bold flex items-center justify-center gap-3 hover:bg-zinc-200 transition-all active:scale-95 shadow-xl"
+            className="w-full py-3.5 px-5 bg-slate-50 text-slate-950 rounded-xl font-semibold flex items-center justify-center gap-3 hover:bg-cyan-50 transition-colors active:scale-[0.99] shadow-lg min-h-[48px] cursor-pointer"
           >
-            <User size={20} />
+            <User aria-hidden="true" size={18} />
             Continue with Google
           </button>
           
-          <p className="mt-10 text-[10px] text-white/20 uppercase tracking-[0.2em] font-black">Secure Enterprise Access Only</p>
+          <p className="mt-8 text-[11px] text-slate-500 uppercase tracking-[0.18em] font-semibold">Verified Enterprise Access</p>
         </motion.div>
-      </div>
+      </main>
     );
   }
 
