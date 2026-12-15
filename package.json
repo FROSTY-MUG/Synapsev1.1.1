@@ -56,7 +56,6 @@
     "node-domexception": "1.0.0",
     "@grpc/grpc-js": ">=1.14.0",
     "brace-expansion": ">=1.1.21",
-    "protobufjs": "^7.6.6",
     "tar": ">=8.0.2"
   },
   "devDependencies": {
