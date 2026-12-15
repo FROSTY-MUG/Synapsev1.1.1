@@ -72,8 +72,12 @@ function VerifyContent() {
 
         await updateDoc(invitationRef, { status: 'active' });
 
-        // Ensure user instance is defined here safely (user is guaranteed by user check in useEffect deps)
         const currentUser = user;
+        if (!currentUser) {
+          setStatus('error');
+          setMessage('Authentication session expired. Please sign in again.');
+          return;
+        }
 
         const userDocRef = doc(db, 'users', currentUser.uid);
         const userDoc = await getDoc(userDocRef);

@@ -99,7 +99,7 @@ export async function answerWithRAGClient(queryText: string, orgId: string, user
     await logAuditTrail(userId, orgId, queryText, topDocs, finalAnswer);
 
     // Note: Grounding metadata is Gemini specific. This will need adjustment for other providers.
-    const sources = []; // response.candidates?.[0]?.groundingMetadata?.groundingChunks?.map((chunk: any) => ({
+    const sources: Array<{ title: string; url: string }> = []; // response.candidates?.[0]?.groundingMetadata?.groundingChunks?.map((chunk: any) => ({
     //   title: chunk.web?.title || chunk.web?.uri,
     //   url: chunk.web?.uri
     // })) || [];

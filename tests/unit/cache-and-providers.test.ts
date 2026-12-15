@@ -33,12 +33,12 @@ describe('Market Data Provider Fallback Chain', () => {
 
   it('uses Yahoo Finance as primary provider', async () => {
     const fetcher: HttpFetcher = {
-      get: async () => ({
+      get: async <T = any>() => ({
         data: {
           chart: {
             result: [{ meta: { regularMarketPrice: 230.5, chartPreviousClose: 228.0, currency: 'USD' } }],
           },
-        },
+        } as T,
       }),
     };
 
@@ -50,12 +50,12 @@ describe('Market Data Provider Fallback Chain', () => {
 
   it('falls back to Alpha Vantage then Finnhub when upstream fails', async () => {
     const fetcher: HttpFetcher = {
-      get: async (url: string) => {
+      get: async <T = any>(url: string) => {
         const host = new URL(url).hostname;
         if (host.endsWith('yahoo.com')) throw new Error('Yahoo 429');
         if (host.endsWith('alphavantage.co')) throw new Error('AV 429');
         if (host.endsWith('finnhub.io')) {
-          return { data: { c: 415.2, d: 3.1, dp: 0.75 } };
+          return { data: { c: 415.2, d: 3.1, dp: 0.75 } as T };
         }
         throw new Error('Unexpected URL');
       },

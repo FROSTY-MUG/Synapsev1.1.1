@@ -49,7 +49,7 @@ export async function POST(req: Request) {
     const batchSize = 100;
     for (let i = 0; i < vectors.length; i += batchSize) {
       const batch = vectors.slice(i, i + batchSize);
-      await index.upsert(batch);
+      await index.upsert({ records: batch });
     }
 
     return NextResponse.json({ success: true, count: vectors.length });

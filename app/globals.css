@@ -66,12 +66,40 @@
   }
 }
 
+:root {
+  --bg-obsidian: #020617;
+  --surface-glass: rgba(15, 23, 42, 0.72);
+  --border-hairline: rgba(148, 163, 184, 0.18);
+  --accent-signal: #22d3ee;
+  --accent-positive: #22c55e;
+}
+
 body {
-  background-color: #000000;
-  color: #f4f4f5;
+  background-color: var(--bg-obsidian);
+  color: #f8fafc;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow: hidden;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin-slow,
+  .animate-bounce-slow {
+    animation: none;
+  }
 }
 
 ::selection {

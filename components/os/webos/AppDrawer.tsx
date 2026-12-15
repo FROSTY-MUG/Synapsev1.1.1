@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Search, LogOut, Lock } from 'lucide-react';
 import { AppDefinition, AppId } from './AppRegistry';
@@ -14,60 +14,91 @@ interface AppDrawerProps {
   user: any;
 }
 
-export default function AppDrawer({ 
-  isOpen, 
-  apps, 
-  onAppClick, 
-  onSignOut, 
+export default function AppDrawer({
+  isOpen,
+  apps,
+  onAppClick,
+  onSignOut,
   onLock,
-  user 
 }: AppDrawerProps) {
   const [search, setSearch] = useState('');
 
-  const filteredApps = apps.filter(app => 
+  const filteredApps = apps.filter((app) =>
     app.name.toLowerCase().includes(search.toLowerCase())
   );
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onAppClick('close-drawer' as any);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onAppClick]);
 
   return (
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          initial={{ opacity: 0, scale: 1.1 }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Application Launcher"
+          initial={{ opacity: 0, scale: 1.04 }}
           animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 1.1 }}
-          transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
-          className="fixed inset-0 bg-black/40 backdrop-blur-3xl z-[150] flex flex-col pointer-events-auto"
-          onClick={() => onAppClick('close-drawer' as any)} // Clicking background closes it
+          exit={{ opacity: 0, scale: 1.04 }}
+          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          className="fixed inset-0 bg-[#020617]/80 backdrop-blur-3xl z-[150] flex flex-col pointer-events-auto"
+          onClick={() => onAppClick('close-drawer' as any)}
         >
           {/* Search Bar */}
-          <div className="w-full flex justify-center pt-32 pb-16" onClick={e => e.stopPropagation()}>
-            <div className="relative group w-full max-w-2xl px-6">
-              <Search className="absolute left-12 top-1/2 -translate-y-1/2 text-white/20 group-focus-within:text-white/60 transition-all duration-500" size={28} />
-              <input 
-                type="text" 
-                placeholder="Search Apps & Files" 
+          <div
+            className="w-full flex justify-center pt-16 sm:pt-24 pb-6 sm:pb-10"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative group w-full max-w-xl px-4 sm:px-6">
+              <Search
+                aria-hidden="true"
+                className="absolute left-8 sm:left-11 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-cyan-400 transition-colors duration-200"
+                size={22}
+              />
+              <label htmlFor="synapse-app-search" className="sr-only">
+                Search applications and files
+              </label>
+              <input
+                id="synapse-app-search"
+                type="text"
+                placeholder="Search apps & commands..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full h-20 pl-20 pr-10 bg-white/5 border border-white/10 rounded-[32px] text-3xl font-black tracking-tighter text-white placeholder:text-white/10 focus:outline-none focus:bg-white/10 focus:border-white/20 transition-all text-center backdrop-blur-2xl shadow-2xl"
+                className="w-full h-14 sm:h-16 pl-12 sm:pl-14 pr-6 bg-slate-900/70 border border-slate-700/60 rounded-2xl text-lg sm:text-xl font-semibold tracking-tight text-slate-50 placeholder:text-slate-500 focus:bg-slate-900 focus:border-cyan-400/70 transition-colors shadow-2xl"
                 autoFocus
               />
             </div>
           </div>
 
           {/* Apps Grid */}
-          <div className="flex-1 overflow-y-auto px-16 py-8 custom-scrollbar" onClick={e => e.stopPropagation()}>
-            <div className="max-w-7xl mx-auto grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-x-12 gap-y-20">
+          <div
+            className="flex-1 overflow-y-auto px-4 sm:px-10 md:px-16 py-4 sm:py-6 pb-24 custom-scrollbar"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="max-w-6xl mx-auto grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-x-4 gap-y-6 sm:gap-x-8 sm:gap-y-10">
               {filteredApps.map((app) => (
                 <button
                   key={app.id}
                   onClick={() => onAppClick(app.id)}
-                  className="flex flex-col items-center gap-5 rounded-3xl transition-all group active:scale-90"
+                  className="flex flex-col items-center gap-2.5 sm:gap-3 rounded-2xl p-2 transition-transform duration-150 group hover:-translate-y-1 active:scale-95 cursor-pointer"
                 >
-                  <div className={`w-28 h-28 rounded-[24%] ${app.color} flex items-center justify-center shadow-[0_20px_50px_rgba(0,0,0,0.3)] group-hover:scale-110 group-hover:-translate-y-2 transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] border border-white/20 relative overflow-hidden`}>
-                    <div className="absolute inset-0 bg-gradient-to-br from-white/30 via-transparent to-black/20 pointer-events-none" />
-                    <app.icon size={56} className="text-white drop-shadow-2xl relative z-10" />
+                  <div
+                    className={`w-16 h-16 sm:w-20 sm:h-20 rounded-[22%] ${app.color} flex items-center justify-center shadow-[0_16px_40px_rgba(2,6,23,0.55)] border border-white/20 relative overflow-hidden`}
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-black/25 pointer-events-none" />
+                    <app.icon
+                      aria-hidden="true"
+                      size={32}
+                      className="text-white drop-shadow-lg relative z-10 sm:size-9"
+                    />
                   </div>
-                  <span className="text-sm font-black text-white/80 text-center drop-shadow-xl tracking-tight uppercase tracking-[0.1em]">
+                  <span className="text-xs sm:text-sm font-semibold text-slate-200 group-hover:text-cyan-300 text-center tracking-tight leading-tight line-clamp-1">
                     {app.name}
                   </span>
                 </button>
@@ -75,21 +106,24 @@ export default function AppDrawer({
             </div>
           </div>
 
-          {/* Footer / User Profile */}
-          <div className="absolute bottom-16 right-16 flex gap-6" onClick={e => e.stopPropagation()}>
-            <button 
+          {/* Footer Controls */}
+          <div
+            className="fixed bottom-4 right-4 sm:bottom-8 sm:right-8 flex gap-3 pb-safe"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
               onClick={onLock}
-              className="w-16 h-16 flex items-center justify-center rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all text-white/40 hover:text-white backdrop-blur-3xl active:scale-90 shadow-2xl"
-              title="Lock"
+              aria-label="Lock session"
+              className="w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/60 transition-colors text-slate-400 hover:text-white cursor-pointer"
             >
-              <Lock size={24} />
+              <Lock aria-hidden="true" size={18} />
             </button>
-            <button 
+            <button
               onClick={onSignOut}
-              className="w-16 h-16 flex items-center justify-center rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all text-white/40 hover:text-white backdrop-blur-3xl active:scale-90 shadow-2xl"
-              title="Sign out"
+              aria-label="Sign out"
+              className="w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/60 transition-colors text-slate-400 hover:text-rose-400 cursor-pointer"
             >
-              <LogOut size={24} />
+              <LogOut aria-hidden="true" size={18} />
             </button>
           </div>
         </motion.div>
